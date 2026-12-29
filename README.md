@@ -15,7 +15,18 @@ The system provides an integrated environment for managing vehicles, drivers, cu
 By bringing these operational functions together, Logistics 360 helps businesses improve workflow coordination, maintain organised operational records, monitor fleet activities and manage logistics processes more efficiently.
 
 The platform is developed using Python, Flask, MySQL, HTML, CSS and JavaScript.
+## System Screenshots
 
+### Logistics Dashboard
+![Logistics Dashboard](screenshots/dashboard.png)
+
+### Fleet Management
+![Fleet Management](screenshots/fleet-management.png)
+
+### System Overview
+![System Overview](screenshots/system-overview.png)
+
+---
 ## 2. Core System Modules
 
 ### Fleet and Vehicle Management
