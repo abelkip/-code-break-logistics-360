@@ -1,0 +1,1361 @@
+{% extends "base.html" %}
+
+{% block title %}Shipment Details | CODE-BREAK LOGISTICS 360{% endblock %}
+
+{% block content %}
+
+<style>
+/* =====================================================
+   SHIPMENT PROFILE - PREMIUM LOGISTICS INTERFACE
+===================================================== */
+
+.ship-profile {
+    color: #26364b;
+}
+
+.ship-hero {
+    background: linear-gradient(115deg, #10243e, #1e4775);
+    border-radius: 16px;
+    padding: 27px 30px;
+    color: white;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+}
+
+.ship-hero::after {
+    content: "";
+    position: absolute;
+    width: 230px;
+    height: 230px;
+    border: 35px solid rgba(255,255,255,.06);
+    border-radius: 50%;
+    right: -65px;
+    top: -120px;
+}
+
+.ship-hero h3 {
+    font-size: 23px;
+    font-weight: 800;
+    margin-bottom: 7px;
+}
+
+.ship-hero p {
+    font-size: 13px;
+    color: rgba(255,255,255,.7);
+    margin: 0;
+}
+
+.ship-hero-actions {
+    position: relative;
+    z-index: 2;
+}
+
+.ship-hero-actions .btn {
+    padding: 10px 16px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.ship-hero-back {
+    color: white;
+    border: 1px solid rgba(255,255,255,.3);
+    background: rgba(255,255,255,.1);
+}
+
+.ship-hero-back:hover {
+    background: white;
+    color: #174477;
+}
+
+/* GENERAL CARDS */
+
+.ship-card {
+    background: white;
+    border: 1px solid #e8edf4;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(31,51,80,.045);
+    margin-bottom: 22px;
+}
+
+.ship-card-header {
+    padding: 19px 23px;
+    border-bottom: 1px solid #edf1f6;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.ship-card-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.ship-card-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: #edf3ff;
+    color: #2563eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+}
+
+.ship-card-title h5 {
+    color: #1e3048;
+    font-size: 14px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.ship-card-title p {
+    color: #8996a8;
+    font-size: 11px;
+    margin: 4px 0 0;
+}
+
+.ship-card-body {
+    padding: 24px;
+}
+
+/* OVERVIEW */
+
+.ship-overview {
+    background: linear-gradient(135deg, #ffffff, #f8faff);
+}
+
+.ship-number {
+    color: #2563eb;
+    font-size: 21px;
+    font-weight: 850;
+    margin-bottom: 8px;
+}
+
+.ship-cargo-description {
+    color: #718096;
+    font-size: 13px;
+    line-height: 1.7;
+    margin-bottom: 24px;
+}
+
+.ship-info-box {
+    padding: 13px 15px;
+    background: #f7f9fc;
+    border: 1px solid #edf1f6;
+    border-radius: 10px;
+    height: 100%;
+}
+
+.ship-info-label {
+    display: block;
+    color: #8996a8;
+    font-size: 10px;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    margin-bottom: 7px;
+}
+
+.ship-info-value {
+    color: #293b53;
+    font-size: 13px;
+    font-weight: 700;
+    word-break: break-word;
+}
+
+/* STATUS PANEL */
+
+.ship-status-panel {
+    background: #f5f8fc;
+    border: 1px solid #e8edf4;
+    border-radius: 13px;
+    padding: 22px;
+    height: 100%;
+}
+
+.ship-status-heading {
+    color: #718096;
+    font-size: 11px;
+    font-weight: 750;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+
+.ship-status-large {
+    margin-top: 15px;
+    margin-bottom: 22px;
+}
+
+.ship-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border-radius: 25px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.ship-status-badge::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.ship-status-delivered {
+    color: #07875b;
+    background: #e2f8ed;
+}
+
+.ship-status-transit {
+    color: #2563eb;
+    background: #e8f0ff;
+}
+
+.ship-status-assigned {
+    color: #087e9b;
+    background: #e3f7fc;
+}
+
+.ship-status-failed {
+    color: #dc3545;
+    background: #fff0f0;
+}
+
+.ship-status-cancelled {
+    color: #596579;
+    background: #edf0f4;
+}
+
+.ship-status-pending {
+    color: #b77908;
+    background: #fff5df;
+}
+
+.ship-created {
+    border-top: 1px solid #e1e7ef;
+    padding-top: 17px;
+}
+
+.ship-created small {
+    display: block;
+    color: #8996a8;
+    font-size: 10px;
+    font-weight: 750;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+
+.ship-created strong {
+    color: #34445a;
+    font-size: 12px;
+}
+
+/* ROUTE */
+
+.ship-route-box {
+    background: #f8faff;
+    border: 1px solid #e9eef6;
+    border-radius: 12px;
+    padding: 20px;
+    height: 100%;
+}
+
+.ship-route-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    margin-bottom: 13px;
+}
+
+.ship-pickup-icon {
+    color: #2563eb;
+    background: #e8f0ff;
+}
+
+.ship-delivery-icon {
+    color: #07875b;
+    background: #e2f8ed;
+}
+
+.ship-route-label {
+    color: #8996a8;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+
+.ship-route-value {
+    color: #293b53;
+    font-size: 14px;
+    font-weight: 750;
+    margin-top: 7px;
+    word-break: break-word;
+}
+
+/* FORMS */
+
+.ship-form-panel {
+    background: #f9fbfe;
+    border: 1px solid #e8edf4;
+    border-radius: 12px;
+    padding: 22px;
+}
+
+.ship-profile .form-label {
+    color: #42536a;
+    font-size: 11px;
+    font-weight: 750;
+    margin-bottom: 8px;
+}
+
+.ship-profile .form-control,
+.ship-profile .form-select {
+    min-height: 43px;
+    border: 1px solid #dfe6ef;
+    background: white;
+    border-radius: 8px;
+    font-size: 12px;
+    color: #34445a;
+    padding: 10px 12px;
+    transition: .2s ease;
+}
+
+.ship-profile textarea.form-control {
+    min-height: auto;
+}
+
+.ship-profile .form-control:focus,
+.ship-profile .form-select:focus {
+    border-color: #6a9df5;
+    box-shadow: 0 0 0 3px rgba(37,99,235,.09);
+}
+
+.ship-profile .btn {
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 10px 16px;
+    transition: .2s ease;
+}
+
+.ship-primary-btn {
+    background: #2563eb;
+    color: white;
+    border: 1px solid #2563eb;
+}
+
+.ship-primary-btn:hover {
+    background: #174db5;
+    color: white;
+}
+
+.ship-success-btn {
+    background: #07875b;
+    color: white;
+    border: 1px solid #07875b;
+}
+
+.ship-success-btn:hover {
+    background: #056b47;
+    color: white;
+}
+
+/* TRIP ASSIGNMENT */
+
+.ship-assigned-trip {
+    background: #eaf3ff;
+    border: 1px solid #d9e8ff;
+    border-radius: 10px;
+    padding: 15px 17px;
+    color: #28568e;
+    font-size: 12px;
+    line-height: 1.9;
+    margin-bottom: 20px;
+}
+
+/* DELIVERY RECORD */
+
+.ship-delivered-banner {
+    background: linear-gradient(110deg, #07875b, #10a875);
+    color: white;
+    padding: 17px 23px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.ship-delivered-banner i {
+    font-size: 22px;
+}
+
+.ship-delivered-banner h5 {
+    font-size: 14px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.ship-delivered-banner p {
+    font-size: 11px;
+    margin: 4px 0 0;
+    color: rgba(255,255,255,.75);
+}
+
+/* HISTORY */
+
+.ship-history-table {
+    min-width: 750px;
+    margin: 0;
+}
+
+.ship-history-table thead th {
+    background: #f5f8fc;
+    color: #718096;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    font-weight: 800;
+    padding: 14px;
+    white-space: nowrap;
+}
+
+.ship-history-table tbody td {
+    padding: 15px 14px;
+    color: #44546a;
+    font-size: 11px;
+    border-bottom: 1px solid #edf1f6;
+}
+
+.ship-history-table tbody tr:hover {
+    background: #f7faff;
+}
+
+.ship-history-table .badge {
+    padding: 7px 10px;
+    border-radius: 20px;
+    font-size: 10px;
+}
+
+/* EMPTY HISTORY */
+
+.ship-empty-history {
+    text-align: center;
+    padding: 35px 15px;
+    color: #8996a8;
+    font-size: 12px;
+}
+
+.ship-empty-history i {
+    display: block;
+    font-size: 28px;
+    color: #b3c0d0;
+    margin-bottom: 10px;
+}
+
+@media(max-width: 768px) {
+    .ship-hero {
+        padding: 22px;
+    }
+
+    .ship-hero h3 {
+        font-size: 19px;
+    }
+
+    .ship-card-body {
+        padding: 18px;
+    }
+
+    .ship-form-panel {
+        padding: 16px;
+    }
+}
+</style>
+
+
+<div class="container-fluid px-0 ship-profile">
+
+    <!-- PAGE HEADER -->
+    <div class="ship-hero">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+            <div>
+                <h3>
+                    <i class="bi bi-box-seam me-2"></i>
+                    Shipment Details
+                </h3>
+
+                <p>
+                    Shipment reference:
+                    <strong>{{ shipment.shipment_number }}</strong>
+                </p>
+            </div>
+
+            <div class="ship-hero-actions">
+
+                <a href="{{ url_for('shipments') }}"
+                   class="btn ship-hero-back">
+
+                    <i class="bi bi-arrow-left me-2"></i>
+                    Back to Shipments
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm">
+                    {{ message }}
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert">
+                    </button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+
+    <!-- SHIPMENT OVERVIEW -->
+    <div class="ship-card ship-overview">
+
+        <div class="ship-card-header">
+
+            <div class="ship-card-title">
+
+                <div class="ship-card-icon">
+                    <i class="bi bi-file-earmark-text"></i>
+                </div>
+
+                <div>
+                    <h5>Shipment Overview</h5>
+                    <p>Complete customer and cargo information.</p>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="ship-card-body">
+
+            <div class="row g-4">
+
+                <div class="col-lg-8">
+
+                    <div class="ship-number">
+                        {{ shipment.shipment_number }}
+                    </div>
+
+                    <div class="ship-cargo-description">
+                        {{ shipment.cargo_description }}
+                    </div>
+
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <div class="ship-info-box">
+                                <span class="ship-info-label">Customer</span>
+                                <div class="ship-info-value">
+                                    {{ shipment.customer_name }}
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-6">
+                            <div class="ship-info-box">
+                                <span class="ship-info-label">Customer Phone</span>
+                                <div class="ship-info-value">
+                                    {{ shipment.customer_phone or 'Not provided' }}
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-6">
+                            <div class="ship-info-box">
+                                <span class="ship-info-label">Email Address</span>
+                                <div class="ship-info-value">
+                                    {{ shipment.customer_email or 'Not provided' }}
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-6">
+                            <div class="ship-info-box">
+                                <span class="ship-info-label">Quantity</span>
+                                <div class="ship-info-value">
+                                    {{ shipment.quantity }}
+                                    {{ shipment.quantity_unit }}
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-6">
+                            <div class="ship-info-box">
+                                <span class="ship-info-label">Cargo Weight</span>
+                                <div class="ship-info-value">
+                                    {{ shipment.weight_kg }} KG
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-6">
+                            <div class="ship-info-box">
+                                <span class="ship-info-label">Shipment Date</span>
+                                <div class="ship-info-value">
+                                    {{ shipment.shipment_date }}
+                                </div>
+                            </div>
+                        </div>
+
+
+                        <div class="col-md-6">
+                            <div class="ship-info-box">
+                                <span class="ship-info-label">Expected Delivery</span>
+                                <div class="ship-info-value">
+                                    {{ shipment.expected_delivery_date or 'Not specified' }}
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-lg-4">
+
+                    <div class="ship-status-panel">
+
+                        <div class="ship-status-heading">
+                            Current Shipment Status
+                        </div>
+
+
+                        <div class="ship-status-large">
+
+                            {% if shipment.shipment_status == 'Delivered' %}
+
+                                <span class="ship-status-badge ship-status-delivered">
+                                    Delivered
+                                </span>
+
+                            {% elif shipment.shipment_status == 'In Transit' %}
+
+                                <span class="ship-status-badge ship-status-transit">
+                                    In Transit
+                                </span>
+
+                            {% elif shipment.shipment_status == 'Assigned' %}
+
+                                <span class="ship-status-badge ship-status-assigned">
+                                    Assigned
+                                </span>
+
+                            {% elif shipment.shipment_status == 'Failed' %}
+
+                                <span class="ship-status-badge ship-status-failed">
+                                    Failed
+                                </span>
+
+                            {% elif shipment.shipment_status == 'Cancelled' %}
+
+                                <span class="ship-status-badge ship-status-cancelled">
+                                    Cancelled
+                                </span>
+
+                            {% else %}
+
+                                <span class="ship-status-badge ship-status-pending">
+                                    {{ shipment.shipment_status }}
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <div class="ship-created">
+
+                            <small>
+                                <i class="bi bi-calendar-check me-1"></i>
+                                Shipment Created
+                            </small>
+
+                            <strong>
+                                {{ shipment.created_at }}
+                            </strong>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- ROUTE INFORMATION -->
+    <div class="ship-card">
+
+        <div class="ship-card-header">
+
+            <div class="ship-card-title">
+
+                <div class="ship-card-icon">
+                    <i class="bi bi-geo-alt"></i>
+                </div>
+
+                <div>
+                    <h5>Shipment Route</h5>
+                    <p>Cargo collection and final delivery destination.</p>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="ship-card-body">
+
+            <div class="row g-3">
+
+                <div class="col-md-6">
+
+                    <div class="ship-route-box">
+
+                        <div class="ship-route-icon ship-pickup-icon">
+                            <i class="bi bi-geo-alt"></i>
+                        </div>
+
+                        <div class="ship-route-label">
+                            Pickup Location
+                        </div>
+
+                        <div class="ship-route-value">
+                            {{ shipment.pickup_location }}
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-6">
+
+                    <div class="ship-route-box">
+
+                        <div class="ship-route-icon ship-delivery-icon">
+                            <i class="bi bi-geo-alt-fill"></i>
+                        </div>
+
+                        <div class="ship-route-label">
+                            Delivery Address
+                        </div>
+
+                        <div class="ship-route-value">
+                            {{ shipment.delivery_address }}
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- TRIP ASSIGNMENT -->
+    {% if shipment.shipment_status not in ['Delivered', 'Cancelled'] %}
+
+    <div class="ship-card">
+
+        <div class="ship-card-header">
+
+            <div class="ship-card-title">
+
+                <div class="ship-card-icon">
+                    <i class="bi bi-truck"></i>
+                </div>
+
+                <div>
+                    <h5>Trip Assignment</h5>
+                    <p>Manage the transport trip associated with this shipment.</p>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="ship-card-body">
+
+            {% if shipment.trip_number %}
+
+                <div class="ship-assigned-trip">
+
+                    <strong>
+                        <i class="bi bi-check-circle me-1"></i>
+                        Assigned Trip: {{ shipment.trip_number }}
+                    </strong>
+
+                    <br>
+
+                    <strong>Route:</strong>
+                    {{ shipment.origin }} → {{ shipment.destination }}
+
+                    <br>
+
+                    <strong>Trip Status:</strong>
+                    {{ shipment.trip_status }}
+
+                </div>
+
+            {% else %}
+
+                <div class="alert alert-light border small mb-4">
+                    <i class="bi bi-info-circle me-2 text-primary"></i>
+                    This shipment has not yet been assigned to a trip.
+                </div>
+
+            {% endif %}
+
+
+            {% if available_trips %}
+
+                <div class="ship-form-panel">
+
+                    <form
+                        method="POST"
+                        action="{{ url_for('assign_shipment_trip', shipment_id=shipment.id) }}"
+                        class="row g-3"
+                    >
+
+                        <div class="col-md-9">
+
+                            <label class="form-label">
+                                Select Available Trip
+                            </label>
+
+                            <select name="trip_id"
+                                    class="form-select"
+                                    required>
+
+                                <option value="">
+                                    Choose an available trip
+                                </option>
+
+                                {% for trip in available_trips %}
+
+                                    <option value="{{ trip.id }}">
+                                        {{ trip.trip_number }}
+                                        | {{ trip.origin }} → {{ trip.destination }}
+                                        | {{ trip.trip_status }}
+                                    </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="col-md-3 d-flex align-items-end">
+
+                            <button type="submit"
+                                    class="btn ship-primary-btn w-100">
+
+                                <i class="bi bi-truck me-2"></i>
+                                Assign Trip
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            {% else %}
+
+                <p class="text-muted small mb-0">
+                    <i class="bi bi-info-circle me-1"></i>
+                    No planned or active trips are currently available.
+                </p>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- UPDATE STATUS -->
+    {% if shipment.shipment_status not in ['Delivered', 'Cancelled'] %}
+
+    <div class="ship-card">
+
+        <div class="ship-card-header">
+
+            <div class="ship-card-title">
+
+                <div class="ship-card-icon">
+                    <i class="bi bi-arrow-repeat"></i>
+                </div>
+
+                <div>
+                    <h5>Update Shipment Status</h5>
+                    <p>Record the latest shipment movement and progress.</p>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="ship-card-body">
+
+            <div class="ship-form-panel">
+
+                <form
+                    method="POST"
+                    action="{{ url_for('update_shipment_status', shipment_id=shipment.id) }}"
+                >
+
+                    <div class="row g-3">
+
+                        <div class="col-md-4">
+
+                            <label class="form-label">
+                                New Status
+                            </label>
+
+                            <select name="shipment_status"
+                                    class="form-select"
+                                    required>
+
+                                <option value="">Select Status</option>
+                                <option value="Pending">Pending</option>
+                                <option value="Assigned">Assigned</option>
+                                <option value="In Transit">In Transit</option>
+                                <option value="Failed">Failed</option>
+                                <option value="Cancelled">Cancelled</option>
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="col-md-4">
+
+                            <label class="form-label">
+                                Current Location
+                            </label>
+
+                            <input
+                                type="text"
+                                name="location"
+                                class="form-control"
+                                placeholder="Enter shipment location"
+                            >
+
+                        </div>
+
+
+                        <div class="col-md-4">
+
+                            <label class="form-label">
+                                Event Notes
+                            </label>
+
+                            <input
+                                type="text"
+                                name="event_notes"
+                                class="form-control"
+                                placeholder="Enter update details"
+                            >
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="mt-3">
+
+                        <button type="submit"
+                                class="btn ship-primary-btn">
+
+                            <i class="bi bi-arrow-repeat me-2"></i>
+                            Update Shipment Status
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- DELIVERY CONFIRMATION -->
+    {% if shipment.shipment_status not in ['Delivered', 'Cancelled'] %}
+
+    <div class="ship-card">
+
+        <div class="ship-card-header">
+
+            <div class="ship-card-title">
+
+                <div class="ship-card-icon">
+                    <i class="bi bi-patch-check"></i>
+                </div>
+
+                <div>
+                    <h5>Delivery Confirmation</h5>
+                    <p>Capture the recipient and proof of successful delivery.</p>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="ship-card-body">
+
+            <div class="ship-form-panel">
+
+                <form
+                    method="POST"
+                    action="{{ url_for('confirm_shipment_delivery', shipment_id=shipment.id) }}"
+                >
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                Received By *
+                            </label>
+
+                            <input
+                                type="text"
+                                name="received_by"
+                                class="form-control"
+                                placeholder="Enter recipient's full name"
+                                required
+                            >
+
+                        </div>
+
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                Receiver Contact
+                            </label>
+
+                            <input
+                                type="text"
+                                name="receiver_contact"
+                                class="form-control"
+                                placeholder="Enter recipient's phone number"
+                            >
+
+                        </div>
+
+
+                        <div class="col-md-12">
+
+                            <label class="form-label">
+                                Proof of Delivery File Path
+                            </label>
+
+                            <input
+                                type="text"
+                                name="proof_of_delivery_path"
+                                class="form-control"
+                                placeholder="Optional file reference"
+                            >
+
+                        </div>
+
+
+                        <div class="col-md-12">
+
+                            <label class="form-label">
+                                Delivery Notes
+                            </label>
+
+                            <textarea
+                                name="delivery_notes"
+                                class="form-control"
+                                rows="3"
+                                placeholder="Enter delivery remarks or additional information..."
+                            ></textarea>
+
+                        </div>
+
+                    </div>
+
+
+                    <div class="mt-3">
+
+                        <button
+                            type="submit"
+                            class="btn ship-success-btn"
+                            onclick="return confirm('Confirm that this shipment has been delivered?')"
+                        >
+
+                            <i class="bi bi-check-circle me-2"></i>
+                            Confirm Delivery
+
+                        </button>
+
+                    </div>
+
+                </form>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- DELIVERY RECORD -->
+    {% if shipment.shipment_status == 'Delivered' %}
+
+    <div class="ship-card">
+
+        <div class="ship-delivered-banner">
+
+            <i class="bi bi-check-circle-fill"></i>
+
+            <div>
+                <h5>Delivery Successfully Completed</h5>
+                <p>This shipment has been marked as delivered.</p>
+            </div>
+
+        </div>
+
+
+        <div class="ship-card-body">
+
+            <div class="row g-3">
+
+                <div class="col-md-4">
+
+                    <div class="ship-info-box">
+                        <span class="ship-info-label">Received By</span>
+
+                        <div class="ship-info-value">
+                            {{ shipment.received_by or 'Not recorded' }}
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-4">
+
+                    <div class="ship-info-box">
+                        <span class="ship-info-label">Receiver Contact</span>
+
+                        <div class="ship-info-value">
+                            {{ shipment.receiver_contact or 'Not recorded' }}
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-4">
+
+                    <div class="ship-info-box">
+                        <span class="ship-info-label">Delivered At</span>
+
+                        <div class="ship-info-value">
+                            {{ shipment.delivered_at or 'Not recorded' }}
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-12">
+
+                    <div class="ship-info-box">
+                        <span class="ship-info-label">Delivery Notes</span>
+
+                        <div class="ship-info-value">
+                            {{ shipment.delivery_notes or 'No additional notes.' }}
+                        </div>
+                    </div>
+
+                </div>
+
+
+                <div class="col-md-12">
+
+                    <div class="ship-info-box">
+                        <span class="ship-info-label">Proof of Delivery Reference</span>
+
+                        <div class="ship-info-value">
+                            {{ shipment.proof_of_delivery_path or 'No proof reference recorded.' }}
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    {% endif %}
+
+
+    <!-- SHIPMENT TRACKING HISTORY -->
+    <div class="ship-card">
+
+        <div class="ship-card-header">
+
+            <div class="ship-card-title">
+
+                <div class="ship-card-icon">
+                    <i class="bi bi-clock-history"></i>
+                </div>
+
+                <div>
+                    <h5>Shipment Tracking History</h5>
+                    <p>Chronological record of shipment status updates.</p>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="table-responsive">
+
+            {% if history %}
+
+                <table class="table ship-history-table align-middle">
+
+                    <thead>
+
+                        <tr>
+                            <th>Date & Time</th>
+                            <th>Previous Status</th>
+                            <th>New Status</th>
+                            <th>Location</th>
+                            <th>Notes</th>
+                            <th>Recorded By</th>
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for event in history %}
+
+                        <tr>
+
+                            <td>{{ event.event_date }}</td>
+
+                            <td>
+                                {{ event.previous_status or 'Initial' }}
+                            </td>
+
+                            <td>
+                                <span class="badge bg-primary">
+                                    {{ event.new_status }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ event.location or '-' }}
+                            </td>
+
+                            <td>
+                                {{ event.event_notes or '-' }}
+                            </td>
+
+                            <td>
+                                {{ event.recorded_by_name or 'System' }}
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            {% else %}
+
+                <div class="ship-empty-history">
+
+                    <i class="bi bi-clock-history"></i>
+
+                    No shipment tracking history is currently available.
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

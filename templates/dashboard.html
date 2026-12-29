@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | CODE-BREAK LOGISTICS 360{% endblock %}
+
+{% block page_heading %}Dashboard{% endblock %}
+
+{% block page_description %}
+Welcome to your logistics management workspace.
+{% endblock %}
+
+{% block content %}
+
+<div class="welcome-banner">
+
+    <div>
+        <span class="welcome-label">OVERVIEW</span>
+
+        <h2>Good to have you back!</h2>
+
+        <p>
+            Manage your fleet, operations, deliveries and
+            business performance from one workspace.
+        </p>
+    </div>
+
+    <div class="welcome-icon">🚛</div>
+
+</div>
+
+
+<div class="section-heading">
+    <h5>Operational Overview</h5>
+    <span>Live figures from your registered logistics records.</span>
+</div>
+
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-icon blue">🚛</div>
+        <span>Total Vehicles</span>
+        <h3>{{ total_vehicles|default(0) }}</h3>
+        <small>Registered fleet records</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon teal">🛣</div>
+        <span>Active Trips</span>
+        <h3>{{ active_trips|default(0) }}</h3>
+        <small>Currently in transit</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon orange">📦</div>
+        <span>Shipments</span>
+        <h3>{{ total_shipments|default(0) }}</h3>
+        <small>Registered shipments</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon purple">👨‍✈️</div>
+        <span>Drivers</span>
+        <h3>{{ total_drivers|default(0) }}</h3>
+        <small>Registered driver records</small>
+    </div>
+
+</div>
+
+
+<div class="section-heading">
+    <h5>System Workspace</h5>
+    <span>Access your business management modules.</span>
+</div>
+
+
+<div class="workspace-grid">
+
+    <a href="{{ url_for('vehicles') }}" class="workspace-card text-decoration-none">
+        <div class="workspace-icon">🚛</div>
+        <h6>Fleet Management</h6>
+        <p>Manage vehicles, registrations and fleet information.</p>
+        <span>Open Fleet Management →</span>
+    </a>
+
+
+    <a href="{{ url_for('trips') }}" class="workspace-card text-decoration-none">
+        <div class="workspace-icon">🛣</div>
+        <h6>Trips Management</h6>
+        <p>Plan journeys, assign vehicles and monitor trips.</p>
+        <span>Open Trips Management →</span>
+    </a>
+
+
+    <a href="{{ url_for('shipments') }}" class="workspace-card text-decoration-none">
+        <div class="workspace-icon">📦</div>
+        <h6>Shipments & Deliveries</h6>
+        <p>Manage consignments and delivery operations.</p>
+        <span>Open Shipments →</span>
+    </a>
+
+
+    <a href="{{ url_for('fuel') }}" class="workspace-card text-decoration-none">
+        <div class="workspace-icon">⛽</div>
+        <h6>Fuel Management</h6>
+        <p>Monitor fuel consumption and operating expenses.</p>
+        <span>Open Fuel Management →</span>
+    </a>
+
+
+    <a href="{{ url_for('maintenance') }}" class="workspace-card text-decoration-none">
+        <div class="workspace-icon">🔧</div>
+        <h6>Vehicle Maintenance</h6>
+        <p>Track servicing, repairs and maintenance schedules.</p>
+        <span>Open Maintenance →</span>
+    </a>
+
+
+    <a href="{{ url_for('reports') }}" class="workspace-card text-decoration-none">
+        <div class="workspace-icon">📊</div>
+        <h6>Reports & Analytics</h6>
+        <p>Review operational performance and business reports.</p>
+        <span>Open Reports →</span>
+    </a>
+
+</div>
+
+{% endblock %}

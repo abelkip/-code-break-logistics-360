@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+
+{% block title %}Maintenance Record | CODE-BREAK LOGISTICS 360{% endblock %}
+
+{% block page_heading %}Maintenance Record{% endblock %}
+
+{% block page_description %}
+View vehicle maintenance and service details.
+{% endblock %}
+
+{% block content %}
+
+<div class="welcome-banner">
+    <div>
+        <span class="welcome-label">MAINTENANCE MANAGEMENT</span>
+        <h2>Maintenance Details</h2>
+        <p>
+            Complete service and repair information for
+            {{ maintenance_record.registration_number }}.
+        </p>
+    </div>
+
+    <div>
+        <a href="{{ url_for('maintenance') }}" class="btn btn-light">
+            Back to Maintenance
+        </a>
+    </div>
+</div>
+
+
+<!-- VEHICLE INFORMATION -->
+
+<div class="workspace-card mt-4">
+
+    <div class="section-heading">
+        <div>
+            <h4>Vehicle Information</h4>
+            <p>Vehicle associated with this maintenance record.</p>
+        </div>
+    </div>
+
+    <div class="row g-3">
+
+        <div class="col-md-4">
+            <strong>Registration Number</strong>
+            <p>{{ maintenance_record.registration_number }}</p>
+        </div>
+
+        <div class="col-md-4">
+            <strong>Vehicle Make</strong>
+            <p>{{ maintenance_record.make or 'N/A' }}</p>
+        </div>
+
+        <div class="col-md-4">
+            <strong>Vehicle Model</strong>
+            <p>{{ maintenance_record.model or 'N/A' }}</p>
+        </div>
+
+        <div class="col-md-4">
+            <strong>Vehicle Type</strong>
+            <p>{{ maintenance_record.vehicle_type or 'N/A' }}</p>
+        </div>
+
+        <div class="col-md-4">
+            <strong>Current Mileage</strong>
+            <p>
+                {{ "{:,.2f}".format(maintenance_record.current_mileage or 0) }}
+                km
+            </p>
+        </div>
+
+        <div class="col-md-4">
+            <strong>Fuel Type</strong>
+            <p>{{ maintenance_record.fuel_type or 'N/A' }}</p>
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- MAINTENANCE INFORMATION -->
+
+<div class="workspace-card mt-4">
+
+    <div class="section-heading">
+        <div>
+            <h4>Maintenance Information</h4>
+            <p>Service and repair details.</p>
+        </div>
+
+        <span class="badge bg-primary">
+            {{ maintenance_record.maintenance_status }}
+        </span>
+    </div>
+
+    <div class="row g-3">
+
+        <div class="col-md-4">
+            <strong>Maintenance Type</strong>
+            <p>{{ maintenance_record.maintenance_type }}</p>
+        </div>
+
+        <div class="col-md-4">
+            <strong>Service Provider</strong>
+            <p>{{ maintenance_record.service_provider or 'Not specified' }}</p>
+        </div>
+
+        <div class="col-md-4">
+            <strong>Maintenance Date</strong>
+            <p>
+                {{ maintenance_record.maintenance_date.strftime('%d %b %Y') }}
+            </p>
+        </div>
+
+        <div class="col-md-4">
+            <strong>Next Service Date</strong>
+            <p>
+                {% if maintenance_record.next_service_date %}
+                    {{ maintenance_record.next_service_date.strftime('%d %b %Y') }}
+                {% else %}
+                    Not scheduled
+                {% endif %}
+            </p>
+        </div>
+
+        <div class="col-md-4">
+            <strong>Odometer Reading</strong>
+            <p>
+                {{ "{:,.2f}".format(maintenance_record.odometer_reading or 0) }}
+                km
+            </p>
+        </div>
+
+        <div class="col-md-4">
+            <strong>Status</strong>
+            <p>{{ maintenance_record.maintenance_status }}</p>
+        </div>
+
+        <div class="col-md-12">
+            <strong>Description</strong>
+            <p>{{ maintenance_record.description }}</p>
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- COST BREAKDOWN -->
+
+<div class="workspace-card mt-4">
+
+    <div class="section-heading">
+        <div>
+            <h4>Maintenance Cost Breakdown</h4>
+            <p>Financial details of this maintenance activity.</p>
+        </div>
+    </div>
+
+    <div class="row g-3">
+
+        <div class="col-md-4">
+            <strong>Parts Cost</strong>
+            <h4>
+                KSh {{ "{:,.2f}".format(maintenance_record.parts_cost or 0) }}
+            </h4>
+        </div>
+
+        <div class="col-md-4">
+            <strong>Labour Cost</strong>
+            <h4>
+                KSh {{ "{:,.2f}".format(maintenance_record.labour_cost or 0) }}
+            </h4>
+        </div>
+
+        <div class="col-md-4">
+            <strong>Total Maintenance Cost</strong>
+            <h4 class="text-primary">
+                KSh {{ "{:,.2f}".format(maintenance_record.total_cost or 0) }}
+            </h4>
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ADDITIONAL NOTES -->
+
+<div class="workspace-card mt-4">
+
+    <div class="section-heading">
+        <div>
+            <h4>Additional Notes</h4>
+            <p>Other information recorded during maintenance.</p>
+        </div>
+    </div>
+
+    <p>
+        {{ maintenance_record.notes or 'No additional notes provided.' }}
+    </p>
+
+</div>
+
+
+<!-- ACTION BUTTONS -->
+
+<div class="d-flex flex-wrap gap-2 mt-4 mb-4">
+
+    <a href="{{ url_for(
+        'maintenance_edit',
+        maintenance_id=maintenance_record.id
+    ) }}" class="btn btn-primary">
+
+        Edit Maintenance Record
+
+    </a>
+
+    <form method="POST"
+          action="{{ url_for(
+              'maintenance_delete',
+              maintenance_id=maintenance_record.id
+          ) }}"
+          onsubmit="return confirm('Are you sure you want to delete this maintenance record?');">
+
+        <button type="submit" class="btn btn-danger">
+            Delete Maintenance Record
+        </button>
+
+    </form>
+
+    <a href="{{ url_for('maintenance') }}" class="btn btn-secondary">
+        Back
+    </a>
+
+</div>
+
+{% endblock %}

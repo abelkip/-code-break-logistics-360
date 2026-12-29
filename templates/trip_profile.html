@@ -1,0 +1,834 @@
+{% extends "base.html" %}
+
+{% block title %}{{ trip.trip_number }} | CODE-BREAK LOGISTICS 360{% endblock %}
+
+{% block page_heading %}Trip Profile{% endblock %}
+
+{% block page_description %}
+Complete journey information, resource assignments and trip activity.
+{% endblock %}
+
+{% block content %}
+
+<style>
+    .trip-profile {
+        --trip-primary: #155eef;
+        --trip-dark: #10233f;
+        --trip-muted: #718096;
+        --trip-border: #e8edf5;
+    }
+
+    .trip-hero {
+        background: linear-gradient(120deg, #10233f 0%, #174a82 65%, #155eef 100%);
+        color: white;
+        border-radius: 16px;
+        padding: 30px;
+        box-shadow: 0 10px 30px rgba(16,35,63,.15);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .trip-hero::after {
+        content: "";
+        position: absolute;
+        width: 240px;
+        height: 240px;
+        border: 35px solid rgba(255,255,255,.06);
+        border-radius: 50%;
+        right: -65px;
+        top: -100px;
+    }
+
+    .trip-hero-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .trip-label {
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        opacity: .7;
+    }
+
+    .trip-number {
+        font-size: 27px;
+        font-weight: 800;
+        letter-spacing: .5px;
+        margin: 7px 0;
+    }
+
+    .trip-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .trip-action {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px 17px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        border: 1px solid transparent;
+        transition: .2s ease;
+        cursor: pointer;
+        white-space: nowrap;
+    }
+
+    .trip-action:hover {
+        transform: translateY(-2px);
+    }
+
+    .action-back {
+        background: rgba(255,255,255,.12);
+        color: white;
+        border-color: rgba(255,255,255,.2);
+    }
+
+    .action-edit {
+        background: white;
+        color: #155eef;
+    }
+
+    .action-delete {
+        background: #dc3545;
+        color: white;
+    }
+
+    .trip-status-panel {
+        background: white;
+        border: 1px solid var(--trip-border);
+        border-radius: 14px;
+        padding: 20px 24px;
+        margin-top: 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        box-shadow: 0 4px 15px rgba(16,35,63,.04);
+    }
+
+    .status-label {
+        color: var(--trip-muted);
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .8px;
+        margin-bottom: 7px;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 14px;
+        border-radius: 30px;
+        font-size: 12px;
+        font-weight: 800;
+    }
+
+    .status-completed { background: #dcfce7; color: #15803d; }
+    .status-progress { background: #fef3c7; color: #92400e; }
+    .status-cancelled { background: #fee2e2; color: #b91c1c; }
+    .status-planned { background: #dbeafe; color: #1d4ed8; }
+
+    .trip-info-card {
+        background: white;
+        border: 1px solid var(--trip-border);
+        border-radius: 14px;
+        height: 100%;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(16,35,63,.035);
+        transition: .2s ease;
+    }
+
+    .trip-info-card:hover {
+        box-shadow: 0 8px 24px rgba(16,35,63,.08);
+        transform: translateY(-2px);
+    }
+
+    .trip-card-heading {
+        padding: 19px 22px;
+        border-bottom: 1px solid var(--trip-border);
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .trip-icon {
+        width: 39px;
+        height: 39px;
+        border-radius: 11px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 18px;
+    }
+
+    .icon-blue { background: #e8f0ff; color: #155eef; }
+    .icon-green { background: #e2f8ec; color: #15934b; }
+    .icon-purple { background: #f0eaff; color: #7545ce; }
+    .icon-orange { background: #fff1df; color: #d97706; }
+
+    .trip-card-heading h5 {
+        font-size: 15px;
+        font-weight: 800;
+        color: var(--trip-dark);
+        margin: 0;
+    }
+
+    .trip-card-body {
+        padding: 23px;
+    }
+
+    .info-item {
+        margin-bottom: 21px;
+    }
+
+    .info-item:last-child {
+        margin-bottom: 0;
+    }
+
+    .info-label {
+        display: block;
+        color: var(--trip-muted);
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .65px;
+        margin-bottom: 6px;
+    }
+
+    .info-value {
+        color: #26364d;
+        font-size: 14px;
+        font-weight: 700;
+        overflow-wrap: anywhere;
+    }
+
+    .route-point {
+        padding: 15px;
+        border-radius: 10px;
+        background: #f5f8ff;
+        border: 1px solid #e7edfa;
+        margin-bottom: 12px;
+    }
+
+    .route-point small {
+        color: var(--trip-muted);
+        font-size: 10px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: .8px;
+    }
+
+    .route-point h5 {
+        margin: 6px 0 0;
+        font-size: 16px;
+        font-weight: 800;
+        color: var(--trip-dark);
+        overflow-wrap: anywhere;
+    }
+
+    .route-divider {
+        color: #155eef;
+        margin: -4px 0 8px 19px;
+        font-size: 18px;
+    }
+
+    .empty-assignment {
+        text-align: center;
+        padding: 30px 15px;
+        background: #f8fafc;
+        border: 1px dashed #dce4ef;
+        border-radius: 11px;
+    }
+
+    .empty-assignment i {
+        font-size: 35px;
+        color: #94a3b8;
+    }
+
+    .empty-assignment p {
+        color: var(--trip-muted);
+        font-size: 13px;
+        margin: 10px 0 0;
+    }
+
+    .trip-notes {
+        background: #f8fafc;
+        border: 1px solid var(--trip-border);
+        border-radius: 10px;
+        padding: 16px;
+        color: #475569;
+        font-size: 13px;
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+    }
+
+    /* PERMANENT DELETE MODAL */
+
+    .delete-modal .modal-content {
+        border: 0;
+        border-radius: 17px;
+        overflow: hidden;
+        box-shadow: 0 25px 70px rgba(0,0,0,.25);
+    }
+
+    .delete-modal .modal-body {
+        padding: 35px 30px 25px;
+        text-align: center;
+    }
+
+    .delete-warning-icon {
+        width: 78px;
+        height: 78px;
+        margin: 0 auto 20px;
+        border-radius: 50%;
+        background: #fff0f0;
+        color: #dc2626;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 34px;
+        border: 8px solid #ffe1e1;
+    }
+
+    .delete-modal-title {
+        color: #991b1b;
+        font-size: 21px;
+        font-weight: 900;
+        letter-spacing: .3px;
+        margin-bottom: 9px;
+    }
+
+    .delete-modal-description {
+        color: #64748b;
+        font-size: 13px;
+        line-height: 1.7;
+        max-width: 380px;
+        margin: 0 auto 22px;
+    }
+
+    .delete-record-box {
+        background: #fff5f5;
+        border: 1px solid #fecaca;
+        border-radius: 10px;
+        padding: 14px;
+        margin-bottom: 18px;
+    }
+
+    .delete-record-box small {
+        display: block;
+        color: #991b1b;
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin-bottom: 5px;
+    }
+
+    .delete-record-box strong {
+        color: #7f1d1d;
+        font-size: 15px;
+    }
+
+    .delete-final-warning {
+        font-size: 12px;
+        font-weight: 700;
+        color: #b91c1c;
+        background: #fef2f2;
+        padding: 12px;
+        border-radius: 8px;
+        margin-bottom: 22px;
+    }
+
+    .delete-modal-actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    .delete-cancel-btn,
+    .delete-confirm-btn {
+        flex: 1;
+        border: 0;
+        padding: 13px 12px;
+        border-radius: 9px;
+        font-size: 12px;
+        font-weight: 800;
+        transition: .2s ease;
+        cursor: pointer;
+    }
+
+    .delete-cancel-btn {
+        background: #f1f5f9;
+        color: #475569;
+        border: 1px solid #e2e8f0;
+    }
+
+    .delete-cancel-btn:hover {
+        background: #e2e8f0;
+    }
+
+    .delete-confirm-btn {
+        background: #dc2626;
+        color: white;
+        box-shadow: 0 4px 12px rgba(220,38,38,.2);
+    }
+
+    .delete-confirm-btn:hover {
+        background: #991b1b;
+        transform: translateY(-1px);
+    }
+
+    .delete-modal .modal-dialog {
+        animation: deleteModalIn .25s ease;
+    }
+
+    @keyframes deleteModalIn {
+        from {
+            opacity: 0;
+            transform: translateY(15px) scale(.97);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+
+    @media (max-width: 767px) {
+        .trip-hero { padding: 22px; }
+        .trip-number { font-size: 22px; }
+        .trip-actions { margin-top: 20px; }
+        .trip-action { flex: 1 1 auto; }
+        .trip-status-panel { padding: 18px; }
+    }
+
+    @media (max-width: 420px) {
+        .delete-modal .modal-body { padding: 28px 18px 20px; }
+        .delete-modal-actions { flex-direction: column-reverse; }
+    }
+</style>
+
+<div class="container-fluid px-0 trip-profile">
+
+    <!-- TRIP HERO -->
+    <div class="trip-hero mb-4">
+        <div class="trip-hero-content">
+
+            <div class="d-flex justify-content-between align-items-start flex-wrap gap-4">
+
+                <div>
+                    <div class="trip-label">Transport Operations / Trip Details</div>
+
+                    <div class="trip-number">
+                        {{ trip.trip_number }}
+                    </div>
+
+                    <div style="font-size:13px; opacity:.8;">
+                        <i class="bi bi-geo-alt me-1"></i>
+                        {{ trip.origin }}
+                        <i class="bi bi-arrow-right mx-2"></i>
+                        {{ trip.destination }}
+                    </div>
+                </div>
+
+                <div class="trip-actions">
+
+                    <a href="{{ url_for('trips') }}"
+                       class="trip-action action-back">
+                        <i class="bi bi-arrow-left"></i>
+                        Back to Trips
+                    </a>
+
+                    <a href="{{ url_for('trip_edit', trip_id=trip.id) }}"
+                       class="trip-action action-edit">
+                        <i class="bi bi-pencil-square"></i>
+                        Edit Trip
+                    </a>
+
+                    <button type="button"
+                            class="trip-action action-delete"
+                            data-bs-toggle="modal"
+                            data-bs-target="#deleteTripModal">
+                        <i class="bi bi-trash"></i>
+                        Delete Trip
+                    </button>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- TRIP STATUS -->
+    <div class="trip-status-panel mb-4">
+
+        <div>
+            <div class="status-label">Current Trip Status</div>
+
+            {% if trip.trip_status == 'Completed' %}
+                <span class="status-badge status-completed">
+                    <i class="bi bi-check-circle-fill"></i> Completed
+                </span>
+
+            {% elif trip.trip_status == 'In Progress' %}
+                <span class="status-badge status-progress">
+                    <i class="bi bi-arrow-repeat"></i> In Progress
+                </span>
+
+            {% elif trip.trip_status == 'Cancelled' %}
+                <span class="status-badge status-cancelled">
+                    <i class="bi bi-x-circle-fill"></i> Cancelled
+                </span>
+
+            {% else %}
+                <span class="status-badge status-planned">
+                    <i class="bi bi-calendar-check"></i> Planned
+                </span>
+            {% endif %}
+        </div>
+
+        <div>
+            <div class="status-label">Trip Reference</div>
+            <div class="fw-bold">{{ trip.trip_number }}</div>
+        </div>
+
+        <div>
+            <div class="status-label">Estimated Distance</div>
+            <div class="fw-bold">
+                {{ "%.2f"|format(trip.distance_km or 0) }} KM
+            </div>
+        </div>
+
+    </div>
+
+    <!-- INFORMATION CARDS -->
+    <div class="row g-4">
+
+        <!-- JOURNEY DETAILS -->
+        <div class="col-lg-6">
+            <div class="trip-info-card">
+
+                <div class="trip-card-heading">
+                    <div class="trip-icon icon-blue">
+                        <i class="bi bi-signpost-split"></i>
+                    </div>
+                    <h5>Journey Details</h5>
+                </div>
+
+                <div class="trip-card-body">
+
+                    <div class="route-point">
+                        <small><i class="bi bi-circle-fill me-1"></i> Origin</small>
+                        <h5>{{ trip.origin }}</h5>
+                    </div>
+
+                    <div class="route-divider">
+                        <i class="bi bi-arrow-down"></i>
+                    </div>
+
+                    <div class="route-point">
+                        <small><i class="bi bi-geo-alt-fill me-1"></i> Destination</small>
+                        <h5>{{ trip.destination }}</h5>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="row g-3">
+
+                        <div class="col-sm-6">
+                            <div class="info-item">
+                                <span class="info-label">Departure Date</span>
+                                <div class="info-value">
+                                    {{ trip.departure_date.strftime('%d %B %Y') if trip.departure_date else 'Not specified' }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="info-item">
+                                <span class="info-label">Expected Return</span>
+                                <div class="info-value">
+                                    {{ trip.expected_return_date.strftime('%d %B %Y') if trip.expected_return_date else 'Not specified' }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="info-item">
+                                <span class="info-label">Actual Departure</span>
+                                <div class="info-value">
+                                    {{ trip.actual_departure_time.strftime('%d %b %Y, %H:%M') if trip.actual_departure_time else 'Not recorded' }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="info-item">
+                                <span class="info-label">Actual Return</span>
+                                <div class="info-value">
+                                    {{ trip.actual_return_time.strftime('%d %b %Y, %H:%M') if trip.actual_return_time else 'Not recorded' }}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="info-item">
+                                <span class="info-label">Distance</span>
+                                <div class="info-value">
+                                    {{ "%.2f"|format(trip.distance_km or 0) }} KM
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-sm-6">
+                            <div class="info-item">
+                                <span class="info-label">Trip Purpose</span>
+                                <div class="info-value">
+                                    {{ trip.purpose or 'Not specified' }}
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- VEHICLE DETAILS -->
+        <div class="col-lg-6">
+            <div class="trip-info-card">
+
+                <div class="trip-card-heading">
+                    <div class="trip-icon icon-green">
+                        <i class="bi bi-truck"></i>
+                    </div>
+                    <h5>Assigned Vehicle</h5>
+                </div>
+
+                <div class="trip-card-body">
+
+                    {% if trip.vehicle_id %}
+
+                        <div class="info-item">
+                            <span class="info-label">Vehicle Registration</span>
+                            <div class="info-value" style="font-size:20px;">
+                                {{ trip.registration_number or 'Vehicle unavailable' }}
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="row g-3">
+
+                            <div class="col-sm-6">
+                                <div class="info-item">
+                                    <span class="info-label">Make</span>
+                                    <div class="info-value">{{ trip.make or '—' }}</div>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <div class="info-item">
+                                    <span class="info-label">Model</span>
+                                    <div class="info-value">{{ trip.model or '—' }}</div>
+                                </div>
+                            </div>
+
+                            <div class="col-sm-6">
+                                <div class="info-item">
+                                    <span class="info-label">Vehicle Type</span>
+                                    <div class="info-value">{{ trip.vehicle_type or '—' }}</div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="empty-assignment">
+                            <i class="bi bi-truck"></i>
+                            <p>No vehicle has been assigned to this trip.</p>
+                        </div>
+
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+
+        <!-- DRIVER DETAILS -->
+        <div class="col-lg-6">
+            <div class="trip-info-card">
+
+                <div class="trip-card-heading">
+                    <div class="trip-icon icon-purple">
+                        <i class="bi bi-person-badge"></i>
+                    </div>
+                    <h5>Assigned Driver</h5>
+                </div>
+
+                <div class="trip-card-body">
+
+                    {% if trip.driver_id %}
+
+                        <div class="info-item">
+                            <span class="info-label">Driver Name</span>
+                            <div class="info-value" style="font-size:20px;">
+                                {{ trip.driver_name or 'Driver unavailable' }}
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="info-item">
+                            <span class="info-label">Driver Code</span>
+                            <div class="info-value">{{ trip.driver_code or '—' }}</div>
+                        </div>
+
+                        <div class="info-item">
+                            <span class="info-label">Phone Number</span>
+                            <div class="info-value">{{ trip.driver_phone or '—' }}</div>
+                        </div>
+
+                        <div class="info-item">
+                            <span class="info-label">Driving Licence</span>
+                            <div class="info-value">{{ trip.license_number or '—' }}</div>
+                        </div>
+
+                    {% else %}
+
+                        <div class="empty-assignment">
+                            <i class="bi bi-person-badge"></i>
+                            <p>No driver has been assigned to this trip.</p>
+                        </div>
+
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+
+        <!-- ADDITIONAL INFORMATION -->
+        <div class="col-lg-6">
+            <div class="trip-info-card">
+
+                <div class="trip-card-heading">
+                    <div class="trip-icon icon-orange">
+                        <i class="bi bi-card-text"></i>
+                    </div>
+                    <h5>Additional Information</h5>
+                </div>
+
+                <div class="trip-card-body">
+
+                    <div class="info-item">
+                        <span class="info-label">Trip Notes</span>
+
+                        <div class="trip-notes">
+                            {{ trip.notes or 'No additional notes have been recorded for this trip.' }}
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="info-item">
+                        <span class="info-label">Record Created</span>
+                        <div class="info-value">
+                            {{ trip.created_at.strftime('%d %B %Y, %H:%M') if trip.created_at else '—' }}
+                        </div>
+                    </div>
+
+                    <div class="info-item">
+                        <span class="info-label">Last Updated</span>
+                        <div class="info-value">
+                            {{ trip.updated_at.strftime('%d %B %Y, %H:%M') if trip.updated_at else '—' }}
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+<!-- PERMANENT DELETE CONFIRMATION MODAL -->
+<div class="modal fade delete-modal"
+     id="deleteTripModal"
+     tabindex="-1"
+     aria-labelledby="deleteTripModalLabel"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-body">
+
+                <div class="delete-warning-icon">
+                    <i class="bi bi-trash3-fill"></i>
+                </div>
+
+                <div class="delete-modal-title" id="deleteTripModalLabel">
+                    PERMANENT DELETION
+                </div>
+
+                <p class="delete-modal-description">
+                    You are about to permanently delete this trip record
+                    from CODE-BREAK LOGISTICS 360.
+                </p>
+
+                <div class="delete-record-box">
+                    <small>Trip Record Being Deleted</small>
+                    <strong>{{ trip.trip_number }}</strong>
+                </div>
+
+                <div class="delete-final-warning">
+                    <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                    WARNING: This action cannot be undone. The deleted
+                    record cannot be recovered.
+                </div>
+
+                <div class="delete-modal-actions">
+
+                    <button type="button"
+                            class="delete-cancel-btn"
+                            data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle me-1"></i>
+                        Cancel, Keep Trip
+                    </button>
+
+                    <form method="POST"
+                          action="{{ url_for('trip_delete', trip_id=trip.id) }}"
+                          style="flex:1; margin:0;">
+
+                        <button type="submit"
+                                class="delete-confirm-btn"
+                                style="width:100%;">
+                            <i class="bi bi-trash3-fill me-1"></i>
+                            Yes, Delete Permanently
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+{% endblock %}

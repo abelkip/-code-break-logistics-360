@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+
+{% block title %}Invoicing & Payments | CODE-BREAK LOGISTICS 360{% endblock %}
+
+{% block page_heading %}Invoicing & Payments{% endblock %}
+
+{% block page_description %}
+Manage customer invoices, payments and outstanding balances.
+{% endblock %}
+
+{% block content %}
+
+<div class="welcome-banner">
+    <div>
+        <span class="welcome-label">FINANCE MANAGEMENT</span>
+        <h2>Invoicing & Payments</h2>
+        <p>Monitor revenue, manage customer invoices and track payments.</p>
+    </div>
+
+    <div>
+        <a href="{{ url_for('invoice_new') }}" class="btn btn-primary">
+            + Create Invoice
+        </a>
+    </div>
+</div>
+
+<!-- FINANCIAL OVERVIEW -->
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-card-content">
+            <span>Total Invoices</span>
+            <h2>{{ stats.total_invoices or 0 }}</h2>
+        </div>
+        <div class="stat-icon">🧾</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-content">
+            <span>Paid Invoices</span>
+            <h2>{{ stats.paid_invoices or 0 }}</h2>
+        </div>
+        <div class="stat-icon">✅</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-content">
+            <span>Unpaid Invoices</span>
+            <h2>{{ stats.unpaid_invoices or 0 }}</h2>
+        </div>
+        <div class="stat-icon">📄</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-content">
+            <span>Partially Paid</span>
+            <h2>{{ stats.partially_paid_invoices or 0 }}</h2>
+        </div>
+        <div class="stat-icon">⏳</div>
+    </div>
+
+</div>
+
+<!-- FINANCIAL SUMMARY -->
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-card-content">
+            <span>Total Invoiced</span>
+            <h2>KSh {{ "{:,.2f}".format(stats.total_invoiced or 0) }}</h2>
+        </div>
+        <div class="stat-icon">💰</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-content">
+            <span>Total Collected</span>
+            <h2>KSh {{ "{:,.2f}".format(stats.total_collected or 0) }}</h2>
+        </div>
+        <div class="stat-icon">💵</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-content">
+            <span>Outstanding Balance</span>
+            <h2>KSh {{ "{:,.2f}".format(stats.outstanding_balance or 0) }}</h2>
+        </div>
+        <div class="stat-icon">📊</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-content">
+            <span>Overdue Invoices</span>
+            <h2>{{ stats.overdue_invoices or 0 }}</h2>
+        </div>
+        <div class="stat-icon">⚠️</div>
+    </div>
+
+</div>
+
+<!-- QUICK ACTIONS -->
+
+<div class="content-card">
+
+    <div class="section-header">
+        <div>
+            <h3>Financial Management</h3>
+            <p>Access your invoicing and payment operations.</p>
+        </div>
+    </div>
+
+    <div class="quick-actions">
+
+        <a href="{{ url_for('invoice_new') }}" class="quick-action-card">
+            <span>🧾</span>
+            <div>
+                <h4>Create Invoice</h4>
+                <p>Generate a new customer invoice.</p>
+            </div>
+        </a>
+
+        <a href="{{ url_for('invoice_list') }}" class="quick-action-card">
+            <span>📋</span>
+            <div>
+                <h4>Manage Invoices</h4>
+                <p>View and manage all invoices.</p>
+            </div>
+        </a>
+
+        <a href="{{ url_for('payment_list') }}" class="quick-action-card">
+            <span>💳</span>
+            <div>
+                <h4>Payments</h4>
+                <p>Track customer payments.</p>
+            </div>
+        </a>
+
+    </div>
+
+</div>
+
+<!-- RECENT INVOICES -->
+
+<div class="content-card">
+
+    <div class="section-header">
+        <div>
+            <h3>Recent Invoices</h3>
+            <p>Your latest customer invoices.</p>
+        </div>
+
+        <a href="{{ url_for('invoice_list') }}" class="btn btn-secondary">
+            View All
+        </a>
+    </div>
+
+    <div class="table-responsive">
+
+        <table class="data-table">
+
+            <thead>
+                <tr>
+                    <th>Invoice Number</th>
+                    <th>Customer</th>
+                    <th>Invoice Date</th>
+                    <th>Due Date</th>
+                    <th>Total Amount</th>
+                    <th>Balance Due</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for invoice in recent_invoices %}
+
+                <tr>
+
+                    <td>
+                        <strong>{{ invoice.invoice_number }}</strong>
+                    </td>
+
+                    <td>
+                        {{ invoice.company_name or invoice.customer_name }}
+                    </td>
+
+                    <td>
+                        {{ invoice.invoice_date.strftime('%d %b %Y') }}
+                    </td>
+
+                    <td>
+                        {{ invoice.due_date.strftime('%d %b %Y') }}
+                    </td>
+
+                    <td>
+                        KSh {{ "{:,.2f}".format(invoice.total_amount) }}
+                    </td>
+
+                    <td>
+                        KSh {{ "{:,.2f}".format(invoice.balance_due) }}
+                    </td>
+
+                    <td>
+                        <span class="status-badge status-{{ invoice.invoice_status|lower|replace(' ', '-') }}">
+                            {{ invoice.invoice_status }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <a href="{{ url_for('invoice_profile', invoice_id=invoice.id) }}"
+                           class="btn btn-sm btn-primary">
+                            View
+                        </a>
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="8" class="empty-state">
+                        No invoices have been created yet.
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

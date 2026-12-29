@@ -1,0 +1,326 @@
+{% extends "base.html" %}
+
+{% block title %}{{ form_title }} | CODE-BREAK LOGISTICS 360{% endblock %}
+
+{% block page_heading %}{{ form_title }}{% endblock %}
+
+{% block page_description %}
+Register and manage vehicle servicing, repairs and maintenance expenses.
+{% endblock %}
+
+{% block content %}
+
+<div class="welcome-banner">
+    <div>
+        <span class="welcome-label">MAINTENANCE MANAGEMENT</span>
+        <h2>{{ form_title }}</h2>
+        <p>
+            Enter the vehicle maintenance details below.
+            Ensure all required information is accurate.
+        </p>
+    </div>
+
+    <div class="welcome-icon">🔧</div>
+</div>
+
+
+<div class="workspace-card mt-4">
+
+    <div class="section-heading">
+        <div>
+            <h5>Maintenance Information</h5>
+            <span>Vehicle servicing and repair details</span>
+        </div>
+    </div>
+
+    <form method="POST">
+
+        <div class="row g-3">
+
+            <!-- VEHICLE -->
+
+            <div class="col-md-6">
+
+                <label class="form-label">
+                    Vehicle <span class="text-danger">*</span>
+                </label>
+
+                <select name="vehicle_id" class="form-select" required>
+
+                    <option value="">Select Vehicle</option>
+
+                    {% for vehicle in vehicles %}
+
+                    <option
+                        value="{{ vehicle.id }}"
+                        {% if maintenance_record and maintenance_record.vehicle_id == vehicle.id %}selected{% endif %}
+                    >
+                        {{ vehicle.registration_number }} -
+                        {{ vehicle.make }} {{ vehicle.model }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <!-- MAINTENANCE TYPE -->
+
+            <div class="col-md-6">
+
+                <label class="form-label">
+                    Maintenance Type <span class="text-danger">*</span>
+                </label>
+
+                <select name="maintenance_type" class="form-select" required>
+
+                    <option value="">Select Maintenance Type</option>
+
+                    {% set selected_type = maintenance_record.maintenance_type if maintenance_record else '' %}
+
+                    {% for item in [
+                        'General Service',
+                        'Engine Repair',
+                        'Tyre Replacement',
+                        'Brake System',
+                        'Electrical Repair',
+                        'Inspection',
+                        'Body Repair',
+                        'Other'
+                    ] %}
+
+                    <option value="{{ item }}"
+                        {% if selected_type == item %}selected{% endif %}>
+                        {{ item }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <!-- SERVICE PROVIDER -->
+
+            <div class="col-md-6">
+
+                <label class="form-label">
+                    Service Provider / Garage
+                </label>
+
+                <input
+                    type="text"
+                    name="service_provider"
+                    class="form-control"
+                    maxlength="150"
+                    placeholder="Enter garage or service provider"
+                    value="{{ maintenance_record.service_provider if maintenance_record else '' }}"
+                >
+
+            </div>
+
+
+            <!-- MAINTENANCE DATE -->
+
+            <div class="col-md-6">
+
+                <label class="form-label">
+                    Maintenance Date <span class="text-danger">*</span>
+                </label>
+
+                <input
+                    type="date"
+                    name="maintenance_date"
+                    class="form-control"
+                    value="{{ maintenance_record.maintenance_date.strftime('%Y-%m-%d') if maintenance_record and maintenance_record.maintenance_date else today.isoformat() if today else '' }}"
+                    required
+                >
+
+            </div>
+
+
+            <!-- NEXT SERVICE DATE -->
+
+            <div class="col-md-6">
+
+                <label class="form-label">
+                    Next Service Date
+                </label>
+
+                <input
+                    type="date"
+                    name="next_service_date"
+                    class="form-control"
+                    value="{{ maintenance_record.next_service_date.strftime('%Y-%m-%d') if maintenance_record and maintenance_record.next_service_date else '' }}"
+                >
+
+            </div>
+
+
+            <!-- ODOMETER -->
+
+            <div class="col-md-6">
+
+                <label class="form-label">
+                    Odometer Reading (KM) <span class="text-danger">*</span>
+                </label>
+
+                <input
+                    type="number"
+                    name="odometer_reading"
+                    class="form-control"
+                    min="0"
+                    step="0.01"
+                    placeholder="Enter current odometer reading"
+                    value="{{ maintenance_record.odometer_reading if maintenance_record else '' }}"
+                    required
+                >
+
+            </div>
+
+
+            <!-- PARTS COST -->
+
+            <div class="col-md-6">
+
+                <label class="form-label">
+                    Parts Cost (KSh)
+                </label>
+
+                <input
+                    type="number"
+                    name="parts_cost"
+                    class="form-control"
+                    min="0"
+                    step="0.01"
+                    placeholder="0.00"
+                    value="{{ maintenance_record.parts_cost if maintenance_record else '0' }}"
+                >
+
+            </div>
+
+
+            <!-- LABOUR COST -->
+
+            <div class="col-md-6">
+
+                <label class="form-label">
+                    Labour Cost (KSh)
+                </label>
+
+                <input
+                    type="number"
+                    name="labour_cost"
+                    class="form-control"
+                    min="0"
+                    step="0.01"
+                    placeholder="0.00"
+                    value="{{ maintenance_record.labour_cost if maintenance_record else '0' }}"
+                >
+
+            </div>
+
+
+            <!-- STATUS -->
+
+            <div class="col-md-6">
+
+                <label class="form-label">
+                    Maintenance Status <span class="text-danger">*</span>
+                </label>
+
+                {% set selected_status = maintenance_record.maintenance_status if maintenance_record else 'Completed' %}
+
+                <select name="maintenance_status" class="form-select" required>
+
+                    <option value="Scheduled"
+                        {% if selected_status == 'Scheduled' %}selected{% endif %}>
+                        Scheduled
+                    </option>
+
+                    <option value="In Progress"
+                        {% if selected_status == 'In Progress' %}selected{% endif %}>
+                        In Progress
+                    </option>
+
+                    <option value="Completed"
+                        {% if selected_status == 'Completed' %}selected{% endif %}>
+                        Completed
+                    </option>
+
+                    <option value="Cancelled"
+                        {% if selected_status == 'Cancelled' %}selected{% endif %}>
+                        Cancelled
+                    </option>
+
+                </select>
+
+            </div>
+
+
+            <!-- DESCRIPTION -->
+
+            <div class="col-12">
+
+                <label class="form-label">
+                    Work Description <span class="text-danger">*</span>
+                </label>
+
+                <textarea
+                    name="description"
+                    class="form-control"
+                    rows="4"
+                    placeholder="Describe the maintenance work, repairs or servicing performed..."
+                    required
+                >{{ maintenance_record.description if maintenance_record else '' }}</textarea>
+
+            </div>
+
+
+            <!-- NOTES -->
+
+            <div class="col-12">
+
+                <label class="form-label">
+                    Additional Notes
+                </label>
+
+                <textarea
+                    name="notes"
+                    class="form-control"
+                    rows="3"
+                    placeholder="Enter additional information..."
+                >{{ maintenance_record.notes if maintenance_record else '' }}</textarea>
+
+            </div>
+
+        </div>
+
+
+        <!-- FORM ACTIONS -->
+
+        <div class="d-flex gap-2 mt-4">
+
+            <button type="submit" class="btn btn-success">
+                {% if maintenance_record %}
+                    Update Maintenance Record
+                {% else %}
+                    Save Maintenance Record
+                {% endif %}
+            </button>
+
+            <a href="{{ url_for('maintenance') }}"
+               class="btn btn-outline-secondary">
+                Cancel
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

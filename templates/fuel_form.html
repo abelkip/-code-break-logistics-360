@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+
+{% block title %}
+{{ 'Edit Fuel Record' if fuel_record else 'Record Fuel' }} | CODE-BREAK LOGISTICS 360
+{% endblock %}
+
+{% block page_heading %}
+{{ 'Edit Fuel Record' if fuel_record else 'Record Fuel' }}
+{% endblock %}
+
+{% block page_description %}
+Record and manage vehicle fuel transactions.
+{% endblock %}
+
+{% block content %}
+
+<div class="welcome-banner">
+
+    <div>
+        <span class="welcome-label">FUEL MANAGEMENT</span>
+
+        <h2>
+            {{ 'Update Fuel Transaction' if fuel_record else 'New Fuel Transaction' }}
+        </h2>
+
+        <p>
+            Enter the vehicle, driver, fuel purchase and odometer information.
+        </p>
+    </div>
+
+    <div class="welcome-icon">⛽</div>
+
+</div>
+
+
+<div class="section-heading mt-4">
+    <div>
+        <h5>Fuel Transaction Details</h5>
+        <span>Fields marked with * are required</span>
+    </div>
+</div>
+
+
+<div class="workspace-card mt-3">
+
+    <form
+        method="POST"
+        action="{{ url_for('fuel_edit', fuel_id=fuel_record.id) if fuel_record else url_for('fuel_new') }}"
+    >
+
+        <div class="row g-3">
+
+            <!-- VEHICLE -->
+
+            <div class="col-md-6">
+
+                <label class="form-label">
+                    Select Vehicle <span class="text-danger">*</span>
+                </label>
+
+                <select name="vehicle_id" class="form-select" required>
+
+                    <option value="">Choose vehicle</option>
+
+                    {% for vehicle in vehicles %}
+
+                    <option
+                        value="{{ vehicle.id }}"
+                        {% if fuel_record and fuel_record.vehicle_id|string == vehicle.id|string %}selected{% endif %}
+                        {% if not fuel_record and request.form.get('vehicle_id') == vehicle.id|string %}selected{% endif %}
+                    >
+                        {{ vehicle.registration_number }} -
+                        {{ vehicle.make }} {{ vehicle.model }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <!-- DRIVER -->
+
+            <div class="col-md-6">
+
+                <label class="form-label">Driver</label>
+
+                <select name="driver_id" class="form-select">
+
+                    <option value="">No driver assigned</option>
+
+                    {% for driver in drivers %}
+
+                    <option
+                        value="{{ driver.id }}"
+                        {% if fuel_record and fuel_record.driver_id and fuel_record.driver_id|string == driver.id|string %}selected{% endif %}
+                        {% if not fuel_record and request.form.get('driver_id') == driver.id|string %}selected{% endif %}
+                    >
+                        {{ driver.full_name }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <!-- FUEL STATION -->
+
+            <div class="col-md-6">
+
+                <label class="form-label">Fuel Station</label>
+
+                <input
+                    type="text"
+                    name="fuel_station"
+                    class="form-control"
+                    placeholder="Enter fuel station name"
+                    value="{{ request.form.get('fuel_station', fuel_record.fuel_station if fuel_record else '') }}"
+                    maxlength="150"
+                >
+
+            </div>
+
+
+            <!-- FUEL TYPE -->
+
+            <div class="col-md-6">
+
+                <label class="form-label">
+                    Fuel Type <span class="text-danger">*</span>
+                </label>
+
+                {% set selected_fuel = request.form.get('fuel_type', fuel_record.fuel_type if fuel_record else '') %}
+
+                <select name="fuel_type" class="form-select" required>
+
+                    <option value="">Select fuel type</option>
+
+                    {% for fuel_type in ['Diesel', 'Petrol', 'Electric', 'Hybrid', 'Other'] %}
+
+                    <option
+                        value="{{ fuel_type }}"
+                        {% if selected_fuel == fuel_type %}selected{% endif %}
+                    >
+                        {{ fuel_type }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+
+            <!-- LITRES -->
+
+            <div class="col-md-6">
+
+                <label class="form-label">
+                    Quantity (Litres) <span class="text-danger">*</span>
+                </label>
+
+                <input
+                    type="number"
+                    name="litres"
+                    class="form-control"
+                    step="0.01"
+                    min="0.01"
+                    placeholder="e.g. 80"
+                    value="{{ request.form.get('litres', fuel_record.litres if fuel_record else '') }}"
+                    required
+                >
+
+            </div>
+
+
+            <!-- COST PER LITRE -->
+
+            <div class="col-md-6">
+
+                <label class="form-label">
+                    Cost Per Litre (KSh) <span class="text-danger">*</span>
+                </label>
+
+                <input
+                    type="number"
+                    name="cost_per_litre"
+                    class="form-control"
+                    step="0.01"
+                    min="0.01"
+                    placeholder="e.g. 180.50"
+                    value="{{ request.form.get('cost_per_litre', fuel_record.cost_per_litre if fuel_record else '') }}"
+                    required
+                >
+
+            </div>
+
+
+            <!-- ODOMETER -->
+
+            <div class="col-md-6">
+
+                <label class="form-label">
+                    Odometer Reading (KM) <span class="text-danger">*</span>
+                </label>
+
+                <input
+                    type="number"
+                    name="odometer_reading"
+                    class="form-control"
+                    step="0.01"
+                    min="0"
+                    placeholder="Enter current vehicle mileage"
+                    value="{{ request.form.get('odometer_reading', fuel_record.odometer_reading if fuel_record else '') }}"
+                    required
+                >
+
+            </div>
+
+
+            <!-- FUEL DATE -->
+
+            <div class="col-md-6">
+
+                <label class="form-label">
+                    Fuel Purchase Date <span class="text-danger">*</span>
+                </label>
+
+                <input
+                    type="date"
+                    name="fuel_date"
+                    class="form-control"
+                    value="{{ request.form.get('fuel_date', fuel_record.fuel_date.isoformat() if fuel_record and fuel_record.fuel_date else '') }}"
+                    max="{{ today.isoformat() if today else '' }}"
+                    required
+                >
+
+            </div>
+
+
+            <!-- NOTES -->
+
+            <div class="col-12">
+
+                <label class="form-label">Additional Notes</label>
+
+                <textarea
+                    name="notes"
+                    class="form-control"
+                    rows="4"
+                    placeholder="Enter any additional information..."
+                >{{ request.form.get('notes', fuel_record.notes if fuel_record else '') }}</textarea>
+
+            </div>
+
+        </div>
+
+
+        <!-- FORM ACTIONS -->
+
+        <div class="d-flex gap-2 justify-content-end mt-4">
+
+            <a href="{{ url_for('fuel') }}" class="btn btn-outline-secondary">
+                Cancel
+            </a>
+
+            <button type="submit" class="btn btn-success">
+
+                {{ 'Update Fuel Record' if fuel_record else 'Save Fuel Record' }}
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

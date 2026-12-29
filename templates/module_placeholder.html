@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block title %}{{ module_title }} | CODE-BREAK LOGISTICS 360{% endblock %}
+
+{% block page_heading %}{{ module_title }}{% endblock %}
+
+{% block page_description %}{{ module_description }}{% endblock %}
+
+{% block content %}
+
+<div class="module-welcome-card">
+
+    <div class="module-icon">
+        {{ module_icon }}
+    </div>
+
+    <div class="module-welcome-text">
+        <span class="module-status">MODULE WORKSPACE</span>
+
+        <h2>{{ module_title }}</h2>
+
+        <p>{{ module_description }}</p>
+    </div>
+
+</div>
+
+<div class="module-development-card">
+
+    <div class="development-icon">⚙️</div>
+
+    <h3>Module Setup in Progress</h3>
+
+    <p>
+        This workspace has been created successfully.
+        The functional features, database integration and operational
+        workflows for this module will be developed in the next stages.
+    </p>
+
+    <span class="development-badge">Under Development</span>
+
+</div>
+
+{% endblock %}

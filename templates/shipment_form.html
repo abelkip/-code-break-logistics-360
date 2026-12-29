@@ -1,0 +1,686 @@
+{% extends "base.html" %}
+
+{% block title %}{{ form_title }} | CODE-BREAK LOGISTICS 360{% endblock %}
+
+{% block content %}
+
+<style>
+/* =====================================================
+   SHIPMENT FORM - PREMIUM INTERFACE
+===================================================== */
+
+.ship-form-page {
+    color: #26364b;
+}
+
+.ship-form-header {
+    background: linear-gradient(115deg, #10243e, #1e4775);
+    padding: 27px 30px;
+    border-radius: 16px;
+    color: white;
+    margin-bottom: 25px;
+    position: relative;
+    overflow: hidden;
+}
+
+.ship-form-header::after {
+    content: "";
+    position: absolute;
+    width: 210px;
+    height: 210px;
+    border: 35px solid rgba(255,255,255,.06);
+    border-radius: 50%;
+    right: -55px;
+    top: -110px;
+}
+
+.ship-form-header h3 {
+    font-size: 23px;
+    font-weight: 800;
+    margin-bottom: 6px;
+}
+
+.ship-form-header p {
+    color: rgba(255,255,255,.72);
+    font-size: 13px;
+    margin: 0;
+}
+
+.ship-back-btn {
+    background: rgba(255,255,255,.12);
+    color: #fff;
+    border: 1px solid rgba(255,255,255,.25);
+    padding: 10px 16px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 650;
+    position: relative;
+    z-index: 2;
+    transition: .2s ease;
+}
+
+.ship-back-btn:hover {
+    background: #fff;
+    color: #174477;
+}
+
+.ship-form-card {
+    background: #fff;
+    border: 1px solid #e8edf4;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 5px 22px rgba(31, 51, 80, .05);
+}
+
+.ship-form-card-header {
+    padding: 20px 26px;
+    border-bottom: 1px solid #edf1f6;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.ship-form-card-header h5 {
+    font-size: 15px;
+    font-weight: 750;
+    color: #1c3049;
+    margin: 0;
+}
+
+.ship-form-card-header p {
+    color: #8996a8;
+    font-size: 12px;
+    margin: 5px 0 0;
+}
+
+.ship-form-content {
+    padding: 27px;
+}
+
+.ship-section {
+    margin-bottom: 30px;
+}
+
+.ship-section:last-of-type {
+    margin-bottom: 25px;
+}
+
+.ship-section-heading {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-bottom: 21px;
+}
+
+.ship-section-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 11px;
+    background: #edf3ff;
+    color: #2563eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 19px;
+    flex-shrink: 0;
+}
+
+.ship-section-heading h6 {
+    font-size: 14px;
+    font-weight: 800;
+    color: #23364e;
+    margin: 0 0 4px;
+}
+
+.ship-section-heading p {
+    font-size: 11px;
+    color: #8996a8;
+    margin: 0;
+}
+
+.ship-divider {
+    border: 0;
+    border-top: 1px solid #edf1f6;
+    margin: 27px 0;
+}
+
+.ship-form-page .form-label {
+    color: #42536a;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.ship-form-page .form-control,
+.ship-form-page .form-select {
+    min-height: 45px;
+    border: 1px solid #dfe6ef;
+    background-color: #fbfcfe;
+    border-radius: 9px;
+    font-size: 13px;
+    color: #34445a;
+    padding: 10px 13px;
+    transition: .2s ease;
+}
+
+.ship-form-page textarea.form-control {
+    min-height: auto;
+    resize: vertical;
+}
+
+.ship-form-page .form-control:focus,
+.ship-form-page .form-select:focus {
+    background: #fff;
+    border-color: #6a9df5;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .09);
+}
+
+.ship-form-page .form-control::placeholder {
+    color: #a4afbd;
+}
+
+.ship-required {
+    color: #dc3545;
+}
+
+.ship-field-hint {
+    color: #929eae;
+    font-size: 10px;
+    margin-top: 6px;
+}
+
+.ship-form-actions {
+    border-top: 1px solid #edf1f6;
+    padding-top: 22px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.ship-form-actions .btn {
+    padding: 11px 21px;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 700;
+    transition: .2s ease;
+}
+
+.ship-cancel-btn {
+    background: #f5f7fa;
+    color: #64748b;
+    border: 1px solid #e3e8ef;
+}
+
+.ship-cancel-btn:hover {
+    background: #e9edf3;
+    color: #334155;
+}
+
+.ship-submit-btn {
+    background: #2563eb;
+    border: 1px solid #2563eb;
+    color: white;
+}
+
+.ship-submit-btn:hover {
+    background: #174db5;
+    border-color: #174db5;
+    color: white;
+    transform: translateY(-2px);
+}
+
+.ship-form-note {
+    font-size: 11px;
+    color: #8996a8;
+}
+
+@media (max-width: 768px) {
+    .ship-form-header {
+        padding: 22px;
+    }
+
+    .ship-form-header h3 {
+        font-size: 19px;
+    }
+
+    .ship-form-content {
+        padding: 19px;
+    }
+
+    .ship-form-actions {
+        align-items: stretch;
+    }
+
+    .ship-form-actions .btn {
+        flex: 1;
+    }
+}
+</style>
+
+
+<div class="container-fluid px-0 ship-form-page">
+
+    <!-- PAGE HEADER -->
+    <div class="ship-form-header">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+            <div>
+                <h3>
+                    <i class="bi bi-box-seam me-2"></i>
+                    {{ form_title }}
+                </h3>
+
+                <p>
+                    Create and manage customer cargo shipment records.
+                </p>
+            </div>
+
+            <a href="{{ url_for('shipments') }}"
+               class="btn ship-back-btn">
+
+                <i class="bi bi-arrow-left me-2"></i>
+                Back to Shipments
+
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- FORM CARD -->
+    <div class="ship-form-card">
+
+        <div class="ship-form-card-header">
+
+            <div>
+                <h5>
+                    <i class="bi bi-file-earmark-text me-2 text-primary"></i>
+                    Shipment Information
+                </h5>
+
+                <p>
+                    Complete the sections below to
+                    {{ 'update' if shipment else 'register' }} a shipment.
+                </p>
+            </div>
+
+            <span class="badge rounded-pill bg-primary-subtle text-primary px-3 py-2">
+                <i class="bi bi-shield-check me-1"></i>
+                Shipment Record
+            </span>
+
+        </div>
+
+
+        <div class="ship-form-content">
+
+            <form method="POST">
+
+                <!-- CUSTOMER INFORMATION -->
+                <section class="ship-section">
+
+                    <div class="ship-section-heading">
+
+                        <div class="ship-section-icon">
+                            <i class="bi bi-person-circle"></i>
+                        </div>
+
+                        <div>
+                            <h6>Customer Information</h6>
+                            <p>Enter the customer's contact details.</p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                Customer Name <span class="ship-required">*</span>
+                            </label>
+
+                            <input type="text"
+                                   name="customer_name"
+                                   class="form-control"
+                                   placeholder="Enter customer full name"
+                                   required
+                                   value="{{ shipment.customer_name if shipment else '' }}">
+
+                        </div>
+
+
+                        <div class="col-md-3">
+
+                            <label class="form-label">
+                                Phone Number
+                            </label>
+
+                            <input type="text"
+                                   name="customer_phone"
+                                   class="form-control"
+                                   placeholder="e.g. 07XXXXXXXX"
+                                   value="{{ shipment.customer_phone if shipment else '' }}">
+
+                        </div>
+
+
+                        <div class="col-md-3">
+
+                            <label class="form-label">
+                                Email Address
+                            </label>
+
+                            <input type="email"
+                                   name="customer_email"
+                                   class="form-control"
+                                   placeholder="customer@example.com"
+                                   value="{{ shipment.customer_email if shipment else '' }}">
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <hr class="ship-divider">
+
+
+                <!-- CARGO INFORMATION -->
+                <section class="ship-section">
+
+                    <div class="ship-section-heading">
+
+                        <div class="ship-section-icon">
+                            <i class="bi bi-box-seam"></i>
+                        </div>
+
+                        <div>
+                            <h6>Cargo Information</h6>
+                            <p>Specify the goods being transported.</p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="row g-3">
+
+                        <div class="col-12">
+
+                            <label class="form-label">
+                                Cargo Description <span class="ship-required">*</span>
+                            </label>
+
+                            <textarea name="cargo_description"
+                                      class="form-control"
+                                      rows="3"
+                                      placeholder="Describe the cargo, goods or materials being transported..."
+                                      required>{{ shipment.cargo_description if shipment else '' }}</textarea>
+
+                        </div>
+
+
+                        <div class="col-md-4">
+
+                            <label class="form-label">
+                                Quantity <span class="ship-required">*</span>
+                            </label>
+
+                            <input type="number"
+                                   name="quantity"
+                                   class="form-control"
+                                   min="0.01"
+                                   step="0.01"
+                                   required
+                                   value="{{ shipment.quantity if shipment else '1' }}">
+
+                        </div>
+
+
+                        <div class="col-md-4">
+
+                            <label class="form-label">
+                                Quantity Unit
+                            </label>
+
+                            {% set selected_unit = shipment.quantity_unit if shipment else 'Units' %}
+
+                            <select name="quantity_unit" class="form-select">
+
+                                {% for unit in ['Units', 'Pieces', 'Boxes', 'Bags', 'Cartons', 'Pallets', 'Tonnes', 'Packages'] %}
+
+                                    <option value="{{ unit }}"
+                                        {% if selected_unit == unit %}selected{% endif %}>
+                                        {{ unit }}
+                                    </option>
+
+                                {% endfor %}
+
+                            </select>
+
+                        </div>
+
+
+                        <div class="col-md-4">
+
+                            <label class="form-label">
+                                Weight (KG)
+                            </label>
+
+                            <input type="number"
+                                   name="weight_kg"
+                                   class="form-control"
+                                   min="0"
+                                   step="0.01"
+                                   value="{{ shipment.weight_kg if shipment else '0' }}">
+
+                            <div class="ship-field-hint">
+                                Enter the total cargo weight in kilograms.
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <hr class="ship-divider">
+
+
+                <!-- SHIPMENT ROUTE -->
+                <section class="ship-section">
+
+                    <div class="ship-section-heading">
+
+                        <div class="ship-section-icon">
+                            <i class="bi bi-geo-alt"></i>
+                        </div>
+
+                        <div>
+                            <h6>Shipment Route</h6>
+                            <p>Define where the cargo will be collected and delivered.</p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                Pickup Location <span class="ship-required">*</span>
+                            </label>
+
+                            <input type="text"
+                                   name="pickup_location"
+                                   class="form-control"
+                                   placeholder="Enter cargo collection location"
+                                   required
+                                   value="{{ shipment.pickup_location if shipment else '' }}">
+
+                        </div>
+
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                Delivery Address <span class="ship-required">*</span>
+                            </label>
+
+                            <input type="text"
+                                   name="delivery_address"
+                                   class="form-control"
+                                   placeholder="Enter final delivery destination"
+                                   required
+                                   value="{{ shipment.delivery_address if shipment else '' }}">
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <hr class="ship-divider">
+
+
+                <!-- SHIPMENT SCHEDULE -->
+                <section class="ship-section">
+
+                    <div class="ship-section-heading">
+
+                        <div class="ship-section-icon">
+                            <i class="bi bi-calendar-event"></i>
+                        </div>
+
+                        <div>
+                            <h6>Shipment Schedule</h6>
+                            <p>Set the shipment and expected delivery dates.</p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                Shipment Date <span class="ship-required">*</span>
+                            </label>
+
+                            <input type="date"
+                                   name="shipment_date"
+                                   class="form-control"
+                                   required
+                                   value="{{ shipment.shipment_date if shipment else '' }}">
+
+                        </div>
+
+
+                        <div class="col-md-6">
+
+                            <label class="form-label">
+                                Expected Delivery Date
+                            </label>
+
+                            <input type="date"
+                                   name="expected_delivery_date"
+                                   class="form-control"
+                                   value="{{ shipment.expected_delivery_date if shipment and shipment.expected_delivery_date else '' }}">
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <hr class="ship-divider">
+
+
+                <!-- ADDITIONAL NOTES -->
+                <section class="ship-section">
+
+                    <div class="ship-section-heading">
+
+                        <div class="ship-section-icon">
+                            <i class="bi bi-journal-text"></i>
+                        </div>
+
+                        <div>
+                            <h6>Additional Notes</h6>
+                            <p>Include any special instructions or shipment requirements.</p>
+                        </div>
+
+                    </div>
+
+
+                    <div class="row">
+
+                        <div class="col-12">
+
+                            <textarea name="notes"
+                                      class="form-control"
+                                      rows="3"
+                                      placeholder="Enter additional shipment notes or handling instructions...">{{ shipment.notes if shipment else '' }}</textarea>
+
+                        </div>
+
+                    </div>
+
+                </section>
+
+
+                <!-- FORM ACTIONS -->
+                <div class="ship-form-actions">
+
+                    <div class="ship-form-note">
+                        <i class="bi bi-info-circle me-1"></i>
+                        Fields marked with <span class="ship-required">*</span> are required.
+                    </div>
+
+
+                    <div class="d-flex gap-2">
+
+                        <a href="{{ url_for('shipments') }}"
+                           class="btn ship-cancel-btn">
+
+                            <i class="bi bi-x-circle me-1"></i>
+                            Cancel
+
+                        </a>
+
+
+                        <button type="submit"
+                                class="btn ship-submit-btn">
+
+                            <i class="bi bi-check-circle me-2"></i>
+
+                            {{ 'Update Shipment' if shipment else 'Register Shipment' }}
+
+                        </button>
+
+                    </div>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,252 @@
+{% extends "base.html" %}
+
+{% block title %}Customers | CODE-BREAK LOGISTICS 360{% endblock %}
+
+{% block page_heading %}Customer Management{% endblock %}
+
+{% block page_description %}
+Manage individual customers, business accounts and customer contacts.
+{% endblock %}
+
+{% block content %}
+
+<!-- WELCOME BANNER -->
+<div class="welcome-banner">
+    <div>
+        <span class="welcome-label">CUSTOMER MANAGEMENT</span>
+        <h2>Customer Directory</h2>
+        <p>
+            Register customers, manage business accounts and maintain
+            accurate customer information.
+        </p>
+    </div>
+
+    <div>
+        <a href="{{ url_for('customer_new') }}" class="btn btn-primary">
+            + Register Customer
+        </a>
+    </div>
+</div>
+
+
+<!-- CUSTOMER STATISTICS -->
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-card-content">
+            <span>Total Customers</span>
+            <h3>{{ stats.total_customers }}</h3>
+        </div>
+        <div class="stat-icon">👥</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-content">
+            <span>Active Customers</span>
+            <h3>{{ stats.active_customers }}</h3>
+        </div>
+        <div class="stat-icon">✓</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-content">
+            <span>Inactive Customers</span>
+            <h3>{{ stats.inactive_customers }}</h3>
+        </div>
+        <div class="stat-icon">⏸</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-content">
+            <span>Business Customers</span>
+            <h3>{{ stats.business_customers }}</h3>
+        </div>
+        <div class="stat-icon">🏢</div>
+    </div>
+
+</div>
+
+
+<!-- CUSTOMER DIRECTORY -->
+<div class="workspace-card">
+
+    <div class="section-heading">
+        <div>
+            <h3>Registered Customers</h3>
+            <p>View and manage all registered customer records.</p>
+        </div>
+    </div>
+
+
+    <!-- SEARCH AND FILTER -->
+    <form method="GET" action="{{ url_for('customers') }}"
+          class="row g-3 mb-4">
+
+        <div class="col-md-7">
+            <input
+                type="text"
+                name="search"
+                class="form-control"
+                placeholder="Search by customer, code, phone or email..."
+                value="{{ search }}"
+            >
+        </div>
+
+        <div class="col-md-3">
+            <select name="status" class="form-select">
+                <option value="">All Statuses</option>
+                <option value="Active"
+                    {% if status_filter == 'Active' %}selected{% endif %}>
+                    Active
+                </option>
+                <option value="Inactive"
+                    {% if status_filter == 'Inactive' %}selected{% endif %}>
+                    Inactive
+                </option>
+            </select>
+        </div>
+
+        <div class="col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-primary w-100">
+                Search
+            </button>
+
+            <a href="{{ url_for('customers') }}"
+               class="btn btn-outline-secondary">
+                Reset
+            </a>
+        </div>
+
+    </form>
+
+
+    <!-- CUSTOMER TABLE -->
+    <div class="table-responsive">
+
+        <table class="table table-hover align-middle">
+
+            <thead>
+                <tr>
+                    <th>Customer Code</th>
+                    <th>Customer Name</th>
+                    <th>Customer Type</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                    <th>Location</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for record in customer_records %}
+
+                <tr>
+
+                    <td>
+                        <strong>{{ record.customer_code }}</strong>
+                    </td>
+
+                    <td>
+                        <strong>{{ record.customer_name }}</strong>
+
+                        {% if record.company_name %}
+                            <br>
+                            <small class="text-muted">
+                                {{ record.company_name }}
+                            </small>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if record.customer_type == 'Business' %}
+                            <span class="badge bg-info">Business</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Individual</span>
+                        {% endif %}
+                    </td>
+
+                    <td>{{ record.phone }}</td>
+
+                    <td>
+                        {{ record.email or 'N/A' }}
+                    </td>
+
+                    <td>
+                        {% if record.city %}
+                            {{ record.city }}
+                        {% elif record.county %}
+                            {{ record.county }}
+                        {% else %}
+                            N/A
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if record.customer_status == 'Active' %}
+                            <span class="badge bg-success">Active</span>
+                        {% else %}
+                            <span class="badge bg-danger">Inactive</span>
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        <div class="d-flex gap-2">
+
+                            <a href="{{ url_for(
+                                'customer_profile',
+                                customer_id=record.id
+                            ) }}"
+                               class="btn btn-sm btn-outline-primary">
+                                View
+                            </a>
+
+                            <a href="{{ url_for(
+                                'customer_edit',
+                                customer_id=record.id
+                            ) }}"
+                               class="btn btn-sm btn-outline-secondary">
+                                Edit
+                            </a>
+
+                        </div>
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+                    <td colspan="8" class="text-center py-5">
+
+                        <div class="mb-3" style="font-size: 35px;">
+                            👥
+                        </div>
+
+                        <h5>No Customers Found</h5>
+
+                        <p class="text-muted">
+                            No customer records match your search.
+                            Register a new customer to get started.
+                        </p>
+
+                        <a href="{{ url_for('customer_new') }}"
+                           class="btn btn-primary">
+                            Register First Customer
+                        </a>
+
+                    </td>
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

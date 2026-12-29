@@ -1,0 +1,408 @@
+{% extends "base.html" %}
+
+{% block title %}Create Invoice | CODE-BREAK LOGISTICS 360{% endblock %}
+
+{% block page_heading %}Create Invoice{% endblock %}
+
+{% block page_description %}
+Generate a new customer invoice.
+{% endblock %}
+
+{% block content %}
+
+<div class="content-card">
+
+    <div class="section-header">
+        <div>
+            <h3>Invoice Information</h3>
+            <p>Enter customer details and invoice dates.</p>
+        </div>
+    </div>
+
+    <form method="POST" id="invoiceForm">
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>Customer *</label>
+
+                <select name="customer_id" required>
+                    <option value="">Select Customer</option>
+
+                    {% for customer in customers_list %}
+                    <option value="{{ customer.id }}">
+                        {{ customer.company_name or customer.customer_name }}
+                    </option>
+                    {% endfor %}
+
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Invoice Date *</label>
+                <input type="date" name="invoice_date"
+                       id="invoice_date" required>
+            </div>
+
+            <div class="form-group">
+                <label>Due Date *</label>
+                <input type="date" name="due_date"
+                       id="due_date" required>
+            </div>
+
+        </div>
+
+        <hr>
+
+        <div class="section-header">
+            <div>
+                <h3>Invoice Items</h3>
+                <p>Add the services or goods being invoiced.</p>
+            </div>
+
+            <button type="button" class="btn btn-primary"
+                    onclick="addInvoiceItem()">
+                + Add Item
+            </button>
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="data-table">
+
+                <thead>
+                    <tr>
+                        <th>Description</th>
+                        <th>Quantity</th>
+                        <th>Unit Price (KSh)</th>
+                        <th>Total (KSh)</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody id="invoiceItems">
+
+                    <tr class="invoice-item">
+                        <td>
+                            <input type="text"
+                                   name="item_description[]"
+                                   placeholder="Item description"
+                                   required>
+                        </td>
+
+                        <td>
+                            <input type="number"
+                                   name="quantity[]"
+                                   class="quantity"
+                                   min="0.01"
+                                   step="0.01"
+                                   value="1"
+                                   required>
+                        </td>
+
+                        <td>
+                            <input type="number"
+                                   name="unit_price[]"
+                                   class="unit-price"
+                                   min="0"
+                                   step="0.01"
+                                   value="0"
+                                   required>
+                        </td>
+
+                        <td>
+                            <strong class="item-total">0.00</strong>
+                        </td>
+
+                        <td>
+                            <button type="button"
+                                    class="btn btn-sm btn-danger"
+                                    onclick="removeInvoiceItem(this)">
+                                Remove
+                            </button>
+                        </td>
+                    </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <hr>
+
+        <div class="form-grid">
+
+            <div class="form-group">
+                <label>Discount Amount (KSh)</label>
+                <input type="number"
+                       name="discount_amount"
+                       id="discount_amount"
+                       min="0"
+                       step="0.01"
+                       value="0">
+            </div>
+
+            <div class="form-group">
+                <label>Tax Rate (%)</label>
+                <input type="number"
+                       name="tax_rate"
+                       id="tax_rate"
+                       min="0"
+                       max="100"
+                       step="0.01"
+                       value="0">
+            </div>
+
+        </div>
+
+        <div class="invoice-summary">
+
+            <div>
+                <span>Subtotal:</span>
+                <strong>KSh <span id="subtotal">0.00</span></strong>
+            </div>
+
+            <div>
+                <span>Discount:</span>
+                <strong>KSh <span id="discountDisplay">0.00</span></strong>
+            </div>
+
+            <div>
+                <span>Tax:</span>
+                <strong>KSh <span id="taxDisplay">0.00</span></strong>
+            </div>
+
+            <div class="invoice-grand-total">
+                <span>Grand Total:</span>
+                <strong>KSh <span id="grandTotal">0.00</span></strong>
+            </div>
+
+        </div>
+
+        <div class="form-group">
+            <label>Additional Notes</label>
+            <textarea name="notes" rows="4"
+                      placeholder="Enter any additional invoice information..."></textarea>
+        </div>
+
+        <div class="form-actions">
+
+            <a href="{{ url_for('invoicing') }}"
+               class="btn btn-secondary">
+                Cancel
+            </a>
+
+            <button type="submit" class="btn btn-primary">
+                Create Invoice
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+<style>
+.invoice-summary {
+    max-width: 420px;
+    margin: 25px 0 25px auto;
+    padding: 20px;
+    background: #f5f7fa;
+    border-radius: 10px;
+}
+
+.invoice-summary div {
+    display: flex;
+    justify-content: space-between;
+    padding: 10px 0;
+}
+
+.invoice-grand-total {
+    border-top: 1px solid #dce2e8;
+    margin-top: 10px;
+    padding-top: 15px !important;
+    font-size: 18px;
+}
+
+.invoice-item input {
+    min-width: 100px;
+    width: 100%;
+    padding: 9px;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    margin-top: 25px;
+}
+
+</style>
+
+<script>
+
+function addInvoiceItem() {
+
+    const tbody = document.getElementById("invoiceItems");
+
+    const row = document.createElement("tr");
+
+    row.className = "invoice-item";
+
+    row.innerHTML = `
+        <td>
+            <input type="text"
+                   name="item_description[]"
+                   placeholder="Item description"
+                   required>
+        </td>
+
+        <td>
+            <input type="number"
+                   name="quantity[]"
+                   class="quantity"
+                   min="0.01"
+                   step="0.01"
+                   value="1"
+                   required>
+        </td>
+
+        <td>
+            <input type="number"
+                   name="unit_price[]"
+                   class="unit-price"
+                   min="0"
+                   step="0.01"
+                   value="0"
+                   required>
+        </td>
+
+        <td>
+            <strong class="item-total">0.00</strong>
+        </td>
+
+        <td>
+            <button type="button"
+                    class="btn btn-sm btn-danger"
+                    onclick="removeInvoiceItem(this)">
+                Remove
+            </button>
+        </td>
+    `;
+
+    tbody.appendChild(row);
+
+    calculateInvoice();
+}
+
+
+function removeInvoiceItem(button) {
+
+    const rows = document.querySelectorAll(".invoice-item");
+
+    if (rows.length <= 1) {
+        alert("At least one invoice item is required.");
+        return;
+    }
+
+    button.closest("tr").remove();
+
+    calculateInvoice();
+}
+
+
+function calculateInvoice() {
+
+    let subtotal = 0;
+
+    document.querySelectorAll(".invoice-item").forEach(row => {
+
+        const quantity = parseFloat(
+            row.querySelector(".quantity").value
+        ) || 0;
+
+        const price = parseFloat(
+            row.querySelector(".unit-price").value
+        ) || 0;
+
+        const total = quantity * price;
+
+        row.querySelector(".item-total").textContent =
+            total.toLocaleString("en-KE", {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+
+        subtotal += total;
+
+    });
+
+    const discount = Math.max(
+        0,
+        parseFloat(document.getElementById("discount_amount").value) || 0
+    );
+
+    const taxRate = Math.min(
+        100,
+        Math.max(0, parseFloat(
+            document.getElementById("tax_rate").value
+        ) || 0)
+    );
+
+    const taxableAmount = Math.max(0, subtotal - discount);
+
+    const tax = taxableAmount * taxRate / 100;
+
+    const grandTotal = taxableAmount + tax;
+
+    document.getElementById("subtotal").textContent =
+        subtotal.toLocaleString("en-KE", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+
+    document.getElementById("discountDisplay").textContent =
+        discount.toFixed(2);
+
+    document.getElementById("taxDisplay").textContent =
+        tax.toFixed(2);
+
+    document.getElementById("grandTotal").textContent =
+        grandTotal.toLocaleString("en-KE", {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+        });
+
+}
+
+
+document.addEventListener("input", function(event) {
+
+    if (
+        event.target.matches(".quantity") ||
+        event.target.matches(".unit-price") ||
+        event.target.matches("#discount_amount") ||
+        event.target.matches("#tax_rate")
+    ) {
+        calculateInvoice();
+    }
+
+});
+
+
+document.addEventListener("DOMContentLoaded", function() {
+
+    const today = new Date().toISOString().split("T")[0];
+
+    document.getElementById("invoice_date").value = today;
+
+    document.getElementById("due_date").value = today;
+
+    calculateInvoice();
+
+});
+
+</script>
+
+{% endblock %}

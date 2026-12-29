@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+
+{% block title %}Record Payment | CODE-BREAK LOGISTICS 360{% endblock %}
+
+{% block page_heading %}Record Customer Payment{% endblock %}
+
+{% block page_description %}
+Record and track payments received against customer invoices.
+{% endblock %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <div class="row justify-content-center">
+
+        <div class="col-lg-8">
+
+            <!-- INVOICE SUMMARY -->
+            <div class="card border-0 shadow-sm mb-4">
+
+                <div class="card-header bg-white py-3">
+                    <h5 class="fw-bold mb-0">Invoice Information</h5>
+                </div>
+
+                <div class="card-body">
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <small class="text-muted">Invoice Number</small>
+                            <h6 class="fw-bold">{{ invoice.invoice_number }}</h6>
+                        </div>
+
+                        <div class="col-md-6">
+                            <small class="text-muted">Customer</small>
+                            <h6 class="fw-bold">
+                                {{ invoice.company_name or invoice.customer_name }}
+                            </h6>
+                        </div>
+
+                        <div class="col-md-4">
+                            <small class="text-muted">Invoice Total</small>
+                            <h6 class="fw-bold">
+                                KSh {{ "{:,.2f}".format(invoice.total_amount|float) }}
+                            </h6>
+                        </div>
+
+                        <div class="col-md-4">
+                            <small class="text-muted">Already Paid</small>
+                            <h6 class="fw-bold text-success">
+                                KSh {{ "{:,.2f}".format(invoice.amount_paid|float) }}
+                            </h6>
+                        </div>
+
+                        <div class="col-md-4">
+                            <small class="text-muted">Outstanding Balance</small>
+                            <h6 class="fw-bold text-danger">
+                                KSh {{ "{:,.2f}".format(invoice.balance_due|float) }}
+                            </h6>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- PAYMENT FORM -->
+            <div class="card border-0 shadow-sm">
+
+                <div class="card-header bg-white py-3">
+                    <h5 class="fw-bold mb-0">Payment Details</h5>
+                </div>
+
+                <div class="card-body">
+
+                    <form method="POST">
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+
+                                <label class="form-label fw-semibold">
+                                    Payment Date <span class="text-danger">*</span>
+                                </label>
+
+                                <input
+                                    type="date"
+                                    name="payment_date"
+                                    class="form-control"
+                                    value="{{ today.isoformat() }}"
+                                    required
+                                >
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label class="form-label fw-semibold">
+                                    Payment Amount (KSh) <span class="text-danger">*</span>
+                                </label>
+
+                                <input
+                                    type="number"
+                                    name="amount"
+                                    class="form-control"
+                                    min="0.01"
+                                    max="{{ invoice.balance_due }}"
+                                    step="0.01"
+                                    placeholder="Enter amount received"
+                                    required
+                                >
+
+                                <small class="text-muted">
+                                    Maximum payable:
+                                    KSh {{ "{:,.2f}".format(invoice.balance_due|float) }}
+                                </small>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label class="form-label fw-semibold">
+                                    Payment Method <span class="text-danger">*</span>
+                                </label>
+
+                                <select name="payment_method" class="form-select" required>
+
+                                    <option value="">Select Payment Method</option>
+                                    <option value="M-Pesa">M-Pesa</option>
+                                    <option value="Cash">Cash</option>
+                                    <option value="Bank Transfer">Bank Transfer</option>
+                                    <option value="Cheque">Cheque</option>
+                                    <option value="Card">Card</option>
+                                    <option value="Other">Other</option>
+
+                                </select>
+
+                            </div>
+
+                            <div class="col-md-6">
+
+                                <label class="form-label fw-semibold">
+                                    Transaction Reference
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="transaction_reference"
+                                    class="form-control"
+                                    placeholder="e.g. M-Pesa transaction code"
+                                >
+
+                            </div>
+
+                            <div class="col-md-12">
+
+                                <label class="form-label fw-semibold">
+                                    Received From
+                                </label>
+
+                                <input
+                                    type="text"
+                                    name="received_from"
+                                    class="form-control"
+                                    value="{{ invoice.company_name or invoice.customer_name }}"
+                                    placeholder="Name of person making payment"
+                                >
+
+                            </div>
+
+                            <div class="col-md-12">
+
+                                <label class="form-label fw-semibold">
+                                    Payment Notes
+                                </label>
+
+                                <textarea
+                                    name="notes"
+                                    class="form-control"
+                                    rows="3"
+                                    placeholder="Additional payment information..."
+                                ></textarea>
+
+                            </div>
+
+                        </div>
+
+                        <hr class="my-4">
+
+                        <div class="d-flex justify-content-between flex-wrap gap-2">
+
+                            <a
+                                href="{{ url_for('invoice_profile', invoice_id=invoice.id) }}"
+                                class="btn btn-outline-secondary"
+                            >
+                                Cancel
+                            </a>
+
+                            <button type="submit" class="btn btn-success">
+                                Record Payment
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

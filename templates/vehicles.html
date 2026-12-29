@@ -1,0 +1,945 @@
+{% extends "base.html" %}
+
+{% block title %}Fleet Management | CODE-BREAK LOGISTICS 360{% endblock %}
+
+{% block page_heading %}Fleet Management{% endblock %}
+
+{% block page_description %}
+Monitor, manage and control your entire vehicle fleet.
+{% endblock %}
+
+{% block content %}
+
+<style>
+/* =========================================
+   FLEET MANAGEMENT - PREMIUM DESIGN
+========================================= */
+
+.fleet-page {
+    --fleet-navy: #10243e;
+    --fleet-blue: #2563eb;
+    --fleet-green: #059669;
+    --fleet-orange: #d97706;
+    --fleet-purple: #7c3aed;
+    --fleet-border: #e5eaf1;
+    --fleet-muted: #718096;
+    color: #243247;
+}
+
+/* HERO SECTION */
+
+.fleet-hero {
+    position: relative;
+    overflow: hidden;
+    padding: 32px;
+    border-radius: 18px;
+    background: linear-gradient(120deg, #10243e, #164b78);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 30px;
+    box-shadow: 0 12px 30px rgba(16, 36, 62, .16);
+}
+
+.fleet-hero::after {
+    content: "";
+    position: absolute;
+    width: 250px;
+    height: 250px;
+    border: 35px solid rgba(255,255,255,.06);
+    border-radius: 50%;
+    right: 80px;
+    top: -130px;
+}
+
+.fleet-hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+.fleet-eyebrow {
+    display: inline-block;
+    padding: 7px 12px;
+    background: rgba(255,255,255,.12);
+    border: 1px solid rgba(255,255,255,.15);
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    margin-bottom: 13px;
+}
+
+.fleet-hero h2 {
+    color: white;
+    font-size: 28px;
+    font-weight: 800;
+    margin-bottom: 9px;
+}
+
+.fleet-hero p {
+    color: rgba(255,255,255,.78);
+    margin: 0;
+    max-width: 580px;
+    line-height: 1.7;
+}
+
+.fleet-hero-icon {
+    position: relative;
+    z-index: 2;
+    width: 105px;
+    height: 105px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 24px;
+    background: rgba(255,255,255,.12);
+    font-size: 55px;
+}
+
+/* SECTION HEADINGS */
+
+.fleet-section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin: 30px 0 17px;
+}
+
+.fleet-section-heading h5 {
+    font-size: 18px;
+    font-weight: 800;
+    color: #172b45;
+    margin: 0 0 5px;
+}
+
+.fleet-section-heading p {
+    color: var(--fleet-muted);
+    font-size: 13px;
+    margin: 0;
+}
+
+/* STATISTICS */
+
+.fleet-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.fleet-stat-card {
+    background: white;
+    border: 1px solid var(--fleet-border);
+    border-radius: 15px;
+    padding: 21px;
+    position: relative;
+    overflow: hidden;
+    transition: .25s ease;
+    box-shadow: 0 3px 12px rgba(15, 23, 42, .035);
+}
+
+.fleet-stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 25px rgba(15, 23, 42, .09);
+}
+
+.fleet-stat-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 19px;
+}
+
+.fleet-stat-icon {
+    width: 47px;
+    height: 47px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    font-size: 22px;
+}
+
+.fleet-stat-card.blue .fleet-stat-icon {
+    color: #2563eb;
+    background: #eaf1ff;
+}
+
+.fleet-stat-card.green .fleet-stat-icon {
+    color: #059669;
+    background: #e5f8f0;
+}
+
+.fleet-stat-card.orange .fleet-stat-icon {
+    color: #d97706;
+    background: #fff3df;
+}
+
+.fleet-stat-card.purple .fleet-stat-icon {
+    color: #7c3aed;
+    background: #f1eaff;
+}
+
+.fleet-stat-label {
+    color: #718096;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.fleet-stat-number {
+    font-size: 31px;
+    line-height: 1.2;
+    font-weight: 800;
+    color: #172b45;
+    margin: 0 0 6px;
+}
+
+.fleet-stat-description {
+    color: #94a3b8;
+    font-size: 12px;
+}
+
+.fleet-stat-line {
+    height: 3px;
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+}
+
+.fleet-stat-card.blue .fleet-stat-line {
+    background: #2563eb;
+}
+
+.fleet-stat-card.green .fleet-stat-line {
+    background: #059669;
+}
+
+.fleet-stat-card.orange .fleet-stat-line {
+    background: #d97706;
+}
+
+.fleet-stat-card.purple .fleet-stat-line {
+    background: #7c3aed;
+}
+
+/* REGISTER BUTTON */
+
+.fleet-register-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 12px 19px;
+    border-radius: 10px;
+    background: #126bce;
+    color: white !important;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    border: none;
+    box-shadow: 0 5px 13px rgba(18, 107, 206, .2);
+    transition: .2s ease;
+}
+
+.fleet-register-btn:hover {
+    background: #0d55a7;
+    transform: translateY(-2px);
+}
+
+/* VEHICLE REGISTER CARD */
+
+.fleet-register-card {
+    background: white;
+    border: 1px solid var(--fleet-border);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(15, 23, 42, .045);
+}
+
+.fleet-register-header {
+    padding: 20px 23px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    border-bottom: 1px solid var(--fleet-border);
+}
+
+.fleet-register-header h5 {
+    font-size: 16px;
+    font-weight: 800;
+    color: #172b45;
+    margin: 0 0 5px;
+}
+
+.fleet-register-header p {
+    font-size: 12px;
+    color: #8290a3;
+    margin: 0;
+}
+
+.fleet-record-count {
+    background: #edf4ff;
+    color: #2563eb;
+    padding: 7px 12px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+/* TABLE */
+
+.fleet-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.fleet-table {
+    width: 100%;
+    min-width: 1050px;
+    border-collapse: separate;
+    border-spacing: 0;
+    margin: 0;
+}
+
+.fleet-table thead th {
+    background: #edf2f8;
+    color: #40536c;
+    padding: 16px 15px;
+    font-size: 10px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: .8px;
+    border-bottom: 1px solid #dce4ef;
+    white-space: nowrap;
+}
+
+.fleet-table tbody td {
+    padding: 17px 15px;
+    font-size: 13px;
+    color: #4a5a70;
+    border-bottom: 1px solid #edf0f5;
+    vertical-align: middle;
+    transition: background .2s ease;
+}
+
+.fleet-table tbody tr:nth-child(even) {
+    background: #f8faff;
+}
+
+.fleet-table tbody tr:nth-child(odd) {
+    background: #ffffff;
+}
+
+.fleet-table tbody tr:hover {
+    background: #eaf3ff;
+}
+
+.fleet-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* VEHICLE IDENTIFICATION */
+
+.fleet-vehicle-info {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 155px;
+}
+
+.fleet-vehicle-icon {
+    width: 39px;
+    height: 39px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    background: #eaf1ff;
+    color: #2563eb;
+    font-size: 18px;
+}
+
+.fleet-registration {
+    color: #17365c;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: .4px;
+}
+
+.fleet-vehicle-subtitle {
+    font-size: 11px;
+    color: #94a3b8;
+    margin-top: 3px;
+}
+
+.fleet-model {
+    color: #253c59;
+    font-weight: 700;
+}
+
+.fleet-muted {
+    color: #8a98aa;
+    font-size: 12px;
+}
+
+/* STATUS BADGES */
+
+.fleet-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 11px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.fleet-status::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.fleet-status.available {
+    color: #087f5b;
+    background: #e1f7ee;
+}
+
+.fleet-status.on-trip {
+    color: #2563eb;
+    background: #e8f0ff;
+}
+
+.fleet-status.maintenance {
+    color: #b7791f;
+    background: #fff3d8;
+}
+
+.fleet-status.inactive {
+    color: #64748b;
+    background: #edf0f4;
+}
+
+/* ACTION BUTTONS */
+
+.fleet-actions {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    white-space: nowrap;
+}
+
+.fleet-action {
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    text-decoration: none;
+    border: 1px solid transparent;
+    transition: .2s ease;
+    cursor: pointer;
+}
+
+.fleet-action.view {
+    color: #2563eb;
+    background: #edf4ff;
+    border-color: #dce9ff;
+}
+
+.fleet-action.edit {
+    color: #07845d;
+    background: #e8f8f0;
+    border-color: #d2f0e1;
+}
+
+.fleet-action.delete {
+    color: #dc3545;
+    background: #fff0f1;
+    border-color: #ffdcdf;
+}
+
+.fleet-action:hover {
+    transform: translateY(-3px);
+    filter: brightness(.95);
+}
+
+.fleet-delete-form {
+    margin: 0;
+    display: inline-flex;
+}
+
+/* EMPTY STATE */
+
+.fleet-empty-state {
+    padding: 65px 20px !important;
+    text-align: center;
+}
+
+.fleet-empty-icon {
+    width: 75px;
+    height: 75px;
+    margin: 0 auto 18px;
+    border-radius: 22px;
+    background: #edf4ff;
+    color: #2563eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 35px;
+}
+
+.fleet-empty-state h5 {
+    color: #233b59;
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.fleet-empty-state p {
+    color: #8a98aa;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 1100px) {
+    .fleet-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 650px) {
+    .fleet-hero {
+        padding: 23px;
+    }
+
+    .fleet-hero h2 {
+        font-size: 21px;
+    }
+
+    .fleet-hero-icon {
+        width: 65px;
+        height: 65px;
+        font-size: 34px;
+    }
+
+    .fleet-stats {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .fleet-section-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .fleet-register-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .fleet-register-btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+</style>
+
+
+<div class="fleet-page">
+
+    <!-- HERO SECTION -->
+
+    <div class="fleet-hero">
+
+        <div class="fleet-hero-content">
+
+            <span class="fleet-eyebrow">
+                <i class="bi bi-grid-1x2-fill me-1"></i>
+                FLEET OPERATIONS
+            </span>
+
+            <h2>Fleet & Vehicle Management</h2>
+
+            <p>
+                Your central fleet control centre. Monitor vehicle
+                availability, manage registrations, track specifications
+                and maintain operational visibility across your fleet.
+            </p>
+
+        </div>
+
+        <div class="fleet-hero-icon">
+            <i class="bi bi-truck-front-fill"></i>
+        </div>
+
+    </div>
+
+
+    <!-- FLEET STATISTICS -->
+
+    <div class="fleet-section-heading">
+
+        <div>
+            <h5>Fleet Performance Overview</h5>
+            <p>Real-time summary of your registered fleet.</p>
+        </div>
+
+    </div>
+
+
+    <div class="fleet-stats">
+
+        <div class="fleet-stat-card blue">
+
+            <div class="fleet-stat-top">
+                <div class="fleet-stat-icon">
+                    <i class="bi bi-truck-front-fill"></i>
+                </div>
+
+                <span class="fleet-stat-label">Total Fleet</span>
+            </div>
+
+            <h3 class="fleet-stat-number">{{ total_vehicles }}</h3>
+
+            <div class="fleet-stat-description">
+                Registered fleet vehicles
+            </div>
+
+            <div class="fleet-stat-line"></div>
+
+        </div>
+
+
+        <div class="fleet-stat-card green">
+
+            <div class="fleet-stat-top">
+                <div class="fleet-stat-icon">
+                    <i class="bi bi-check-circle-fill"></i>
+                </div>
+
+                <span class="fleet-stat-label">Available</span>
+            </div>
+
+            <h3 class="fleet-stat-number">{{ available_vehicles }}</h3>
+
+            <div class="fleet-stat-description">
+                Ready for assignment
+            </div>
+
+            <div class="fleet-stat-line"></div>
+
+        </div>
+
+
+        <div class="fleet-stat-card orange">
+
+            <div class="fleet-stat-top">
+                <div class="fleet-stat-icon">
+                    <i class="bi bi-signpost-2-fill"></i>
+                </div>
+
+                <span class="fleet-stat-label">On Trip</span>
+            </div>
+
+            <h3 class="fleet-stat-number">{{ on_trip_vehicles }}</h3>
+
+            <div class="fleet-stat-description">
+                Currently assigned vehicles
+            </div>
+
+            <div class="fleet-stat-line"></div>
+
+        </div>
+
+
+        <div class="fleet-stat-card purple">
+
+            <div class="fleet-stat-top">
+                <div class="fleet-stat-icon">
+                    <i class="bi bi-tools"></i>
+                </div>
+
+                <span class="fleet-stat-label">Maintenance</span>
+            </div>
+
+            <h3 class="fleet-stat-number">{{ maintenance_vehicles }}</h3>
+
+            <div class="fleet-stat-description">
+                Vehicles requiring attention
+            </div>
+
+            <div class="fleet-stat-line"></div>
+
+        </div>
+
+    </div>
+
+
+    <!-- VEHICLE REGISTER HEADING -->
+
+    <div class="fleet-section-heading">
+
+        <div>
+            <h5>Vehicle Register</h5>
+            <p>Manage your vehicle records and operational information.</p>
+        </div>
+
+        <a href="{{ url_for('add_vehicle') }}"
+           class="fleet-register-btn">
+
+            <i class="bi bi-plus-circle-fill"></i>
+            Register New Vehicle
+
+        </a>
+
+    </div>
+
+
+    <!-- VEHICLE REGISTER TABLE -->
+
+    <div class="fleet-register-card">
+
+        <div class="fleet-register-header">
+
+            <div>
+                <h5>Fleet Directory</h5>
+                <p>Vehicle identification, specifications and current status.</p>
+            </div>
+
+            <span class="fleet-record-count">
+                <i class="bi bi-database-fill me-1"></i>
+                {{ total_vehicles }} Vehicles
+            </span>
+
+        </div>
+
+
+        <div class="fleet-table-wrapper">
+
+            <table class="fleet-table">
+
+                <thead>
+                    <tr>
+                        <th>Vehicle Identification</th>
+                        <th>Make & Model</th>
+                        <th>Vehicle Type</th>
+                        <th>Capacity</th>
+                        <th>Fuel Type</th>
+                        <th>Mileage</th>
+                        <th>Operational Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+
+                <tbody>
+
+                    {% for vehicle in vehicles %}
+
+                    <tr>
+
+                        <!-- IDENTIFICATION -->
+
+                        <td>
+
+                            <div class="fleet-vehicle-info">
+
+                                <div class="fleet-vehicle-icon">
+                                    <i class="bi bi-truck-front-fill"></i>
+                                </div>
+
+                                <div>
+                                    <div class="fleet-registration">
+                                        {{ vehicle.registration_number }}
+                                    </div>
+
+                                    <div class="fleet-vehicle-subtitle">
+                                        Fleet Vehicle
+                                    </div>
+                                </div>
+
+                            </div>
+
+                        </td>
+
+
+                        <!-- MAKE AND MODEL -->
+
+                        <td>
+                            <span class="fleet-model">
+                                {{ vehicle.make }} {{ vehicle.model }}
+                            </span>
+                        </td>
+
+
+                        <!-- VEHICLE TYPE -->
+
+                        <td>
+                            {{ vehicle.vehicle_type or '—' }}
+                        </td>
+
+
+                        <!-- CAPACITY -->
+
+                        <td>
+                            <strong>
+                                {{ vehicle.capacity_kg or 0 }}
+                            </strong>
+                            <span class="fleet-muted">KG</span>
+                        </td>
+
+
+                        <!-- FUEL -->
+
+                        <td>
+                            {{ vehicle.fuel_type or '—' }}
+                        </td>
+
+
+                        <!-- MILEAGE -->
+
+                        <td>
+                            {{ "{:,.0f}".format(vehicle.current_mileage or 0) }}
+                            <span class="fleet-muted">KM</span>
+                        </td>
+
+
+                        <!-- STATUS -->
+
+                        <td>
+
+                            {% if vehicle.operational_status == 'Available' %}
+
+                                <span class="fleet-status available">
+                                    Available
+                                </span>
+
+                            {% elif vehicle.operational_status == 'On Trip' %}
+
+                                <span class="fleet-status on-trip">
+                                    On Trip
+                                </span>
+
+                            {% elif vehicle.operational_status == 'Under Maintenance' %}
+
+                                <span class="fleet-status maintenance">
+                                    Maintenance
+                                </span>
+
+                            {% else %}
+
+                                <span class="fleet-status inactive">
+                                    {{ vehicle.operational_status }}
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <!-- ACTIONS -->
+
+                        <td>
+
+                            <div class="fleet-actions">
+
+                                <a href="{{ url_for('vehicle_profile', vehicle_id=vehicle.id) }}"
+                                   class="fleet-action view"
+                                   title="View Vehicle Details"
+                                   aria-label="View Vehicle">
+
+                                    <i class="bi bi-eye-fill"></i>
+
+                                </a>
+
+
+                                <a href="{{ url_for('vehicle_edit', vehicle_id=vehicle.id) }}"
+                                   class="fleet-action edit"
+                                   title="Edit Vehicle"
+                                   aria-label="Edit Vehicle">
+
+                                    <i class="bi bi-pencil-square"></i>
+
+                                </a>
+
+
+                                <form
+                                    action="{{ url_for('vehicle_delete', vehicle_id=vehicle.id) }}"
+                                    method="POST"
+                                    class="fleet-delete-form"
+                                    onsubmit="return confirm('Are you sure you want to permanently delete vehicle {{ vehicle.registration_number }}? This action cannot be undone.');">
+
+                                    <button type="submit"
+                                            class="fleet-action delete"
+                                            title="Delete Vehicle"
+                                            aria-label="Delete Vehicle">
+
+                                        <i class="bi bi-trash3-fill"></i>
+
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        </td>
+
+                    </tr>
+
+
+                    {% else %}
+
+                    <tr>
+
+                        <td colspan="8" class="fleet-empty-state">
+
+                            <div class="fleet-empty-icon">
+                                <i class="bi bi-truck-front"></i>
+                            </div>
+
+                            <h5>Your Fleet Directory Is Empty</h5>
+
+                            <p>
+                                No vehicles have been registered yet.
+                                Start building your fleet register by adding
+                                your first vehicle.
+                            </p>
+
+                            <a href="{{ url_for('add_vehicle') }}"
+                               class="fleet-register-btn">
+
+                                <i class="bi bi-plus-circle-fill"></i>
+                                Register First Vehicle
+
+                            </a>
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

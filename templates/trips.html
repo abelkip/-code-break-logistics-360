@@ -1,0 +1,684 @@
+{% extends "base.html" %}
+
+{% block title %}Trips Management | CODE-BREAK LOGISTICS 360{% endblock %}
+
+{% block page_heading %}Trips Management{% endblock %}
+
+{% block page_description %}
+Plan, assign, monitor and manage transport trips.
+{% endblock %}
+
+{% block content %}
+
+<style>
+.trips-wrapper {
+    width: 100%;
+}
+
+.trips-hero {
+    background: linear-gradient(115deg, #102b50, #087c73);
+    border-radius: 16px;
+    padding: 30px;
+    color: white;
+    margin-bottom: 25px;
+    position: relative;
+    overflow: hidden;
+}
+
+.trips-hero h3 {
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.trips-hero p {
+    color: rgba(255,255,255,.78);
+    margin: 0;
+    font-size: 14px;
+}
+
+.trips-hero-icon {
+    position: absolute;
+    right: 35px;
+    top: 10px;
+    font-size: 110px;
+    opacity: .12;
+}
+
+.trips-hero .btn {
+    background: white;
+    color: #087c73;
+    border: none;
+    padding: 12px 20px;
+    font-weight: 700;
+    border-radius: 9px;
+}
+
+.trips-hero .btn:hover {
+    background: #eaf8f5;
+    transform: translateY(-2px);
+}
+
+.trip-stat-card {
+    background: white;
+    border: 1px solid #edf0f4;
+    border-radius: 14px;
+    padding: 21px;
+    height: 100%;
+    transition: .25s ease;
+    box-shadow: 0 4px 15px rgba(16,43,80,.04);
+    position: relative;
+    overflow: hidden;
+}
+
+.trip-stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 9px 24px rgba(16,43,80,.09);
+}
+
+.trip-stat-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 19px;
+}
+
+.trip-stat-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 21px;
+}
+
+.trip-stat-label {
+    font-size: 12px;
+    font-weight: 650;
+    color: #8792a2;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+}
+
+.trip-stat-value {
+    font-size: 30px;
+    font-weight: 800;
+    color: #102b50;
+    margin: 5px 0 0;
+}
+
+.trip-stat-total .trip-stat-icon {
+    background: #eaf1ff;
+    color: #2864c5;
+}
+
+.trip-stat-planned .trip-stat-icon {
+    background: #eaf6ff;
+    color: #1684c7;
+}
+
+.trip-stat-active .trip-stat-icon {
+    background: #fff4df;
+    color: #d99517;
+}
+
+.trip-stat-completed .trip-stat-icon {
+    background: #e6f7ef;
+    color: #15945b;
+}
+
+.trip-table-card {
+    background: white;
+    border: 1px solid #e9edf3;
+    border-radius: 15px;
+    box-shadow: 0 5px 20px rgba(16,43,80,.04);
+    overflow: hidden;
+}
+
+.trip-table-header {
+    padding: 22px 24px;
+    border-bottom: 1px solid #edf0f4;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.trip-table-header h5 {
+    color: #102b50;
+    font-weight: 800;
+    margin: 0;
+}
+
+.trip-table-header p {
+    color: #929cac;
+    font-size: 12px;
+    margin: 5px 0 0;
+}
+
+.trip-table-body {
+    padding: 20px 22px;
+}
+
+.trip-table {
+    margin: 0;
+    border-collapse: separate;
+    border-spacing: 0 8px;
+    min-width: 1050px;
+}
+
+.trip-table thead th {
+    background: #f3f6fa;
+    color: #627086;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    font-weight: 750;
+    padding: 15px 13px;
+    border: none;
+    white-space: nowrap;
+}
+
+.trip-table thead th:first-child {
+    border-radius: 8px 0 0 8px;
+}
+
+.trip-table thead th:last-child {
+    border-radius: 0 8px 8px 0;
+}
+
+.trip-table tbody tr {
+    background: white;
+    transition: .2s ease;
+}
+
+.trip-table tbody tr:hover {
+    background: #f3f9f8;
+    box-shadow: 0 3px 12px rgba(8,124,115,.07);
+}
+
+.trip-table tbody td {
+    padding: 16px 13px;
+    border-top: 1px solid #f0f2f6;
+    border-bottom: 1px solid #f0f2f6;
+    color: #46566b;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.trip-table tbody td:first-child {
+    border-left: 1px solid #f0f2f6;
+    border-radius: 9px 0 0 9px;
+}
+
+.trip-table tbody td:last-child {
+    border-right: 1px solid #f0f2f6;
+    border-radius: 0 9px 9px 0;
+}
+
+.trip-number {
+    color: #087c73;
+    font-weight: 800;
+    font-size: 12px;
+}
+
+.trip-route {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 125px;
+}
+
+.trip-route-origin {
+    color: #102b50;
+    font-weight: 750;
+}
+
+.trip-route-destination {
+    color: #8792a2;
+    font-size: 11px;
+}
+
+.trip-route i {
+    color: #087c73;
+    margin-right: 5px;
+}
+
+.trip-vehicle {
+    font-weight: 750;
+    color: #102b50;
+}
+
+.trip-driver {
+    font-weight: 650;
+    color: #34445b;
+}
+
+.trip-status {
+    padding: 7px 11px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 750;
+    display: inline-block;
+    white-space: nowrap;
+}
+
+.status-completed {
+    color: #128451;
+    background: #e4f7ed;
+}
+
+.status-progress {
+    color: #a86b09;
+    background: #fff3d8;
+}
+
+.status-cancelled {
+    color: #c23d45;
+    background: #ffebed;
+}
+
+.status-planned {
+    color: #2864c5;
+    background: #eaf1ff;
+}
+
+.trip-view-btn {
+    background: #eaf6f5;
+    color: #087c73;
+    border: 1px solid #d4eeeb;
+    border-radius: 7px;
+    padding: 7px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    display: inline-block;
+    transition: .2s ease;
+}
+
+.trip-view-btn:hover {
+    background: #087c73;
+    color: white;
+}
+
+.trip-empty-state {
+    text-align: center;
+    padding: 65px 20px;
+}
+
+.trip-empty-icon {
+    width: 85px;
+    height: 85px;
+    border-radius: 22px;
+    background: #eaf6f5;
+    color: #087c73;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 37px;
+    margin: 0 auto 20px;
+}
+
+.trip-empty-state h5 {
+    font-weight: 800;
+    color: #102b50;
+}
+
+.trip-empty-state p {
+    color: #8994a4;
+    font-size: 13px;
+}
+
+@media(max-width: 576px) {
+    .trips-hero {
+        padding: 23px 20px;
+    }
+
+    .trips-hero-icon {
+        font-size: 70px;
+        right: 15px;
+    }
+
+    .trip-table-body {
+        padding: 12px;
+    }
+
+    .trip-stat-value {
+        font-size: 26px;
+    }
+}
+</style>
+
+
+<div class="trips-wrapper">
+
+    <!-- HERO SECTION -->
+    <div class="trips-hero">
+
+        <div class="row align-items-center position-relative" style="z-index:2;">
+
+            <div class="col-lg-8">
+
+                <span class="badge bg-light text-success px-3 py-2 mb-3">
+                    <i class="bi bi-activity me-1"></i>
+                    FLEET OPERATIONS
+                </span>
+
+                <h3>Trip Operations Centre</h3>
+
+                <p>
+                    Coordinate transport operations, monitor journeys,
+                    manage assignments and track trip progress.
+                </p>
+
+            </div>
+
+            <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+
+                <a href="{{ url_for('trip_register') }}" class="btn">
+                    <i class="bi bi-plus-circle me-2"></i>
+                    Register New Trip
+                </a>
+
+            </div>
+
+        </div>
+
+        <i class="bi bi-signpost-split trips-hero-icon"></i>
+
+    </div>
+
+
+    <!-- STATISTICS -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-xl-3 col-md-6 col-6">
+            <div class="trip-stat-card trip-stat-total">
+
+                <div class="trip-stat-top">
+                    <span class="trip-stat-label">Total Trips</span>
+
+                    <div class="trip-stat-icon">
+                        <i class="bi bi-signpost-2"></i>
+                    </div>
+                </div>
+
+                <h3 class="trip-stat-value">
+                    {{ statistics.total_trips or 0 }}
+                </h3>
+
+            </div>
+        </div>
+
+
+        <div class="col-xl-3 col-md-6 col-6">
+            <div class="trip-stat-card trip-stat-planned">
+
+                <div class="trip-stat-top">
+                    <span class="trip-stat-label">Planned Trips</span>
+
+                    <div class="trip-stat-icon">
+                        <i class="bi bi-calendar-check"></i>
+                    </div>
+                </div>
+
+                <h3 class="trip-stat-value">
+                    {{ statistics.planned_trips or 0 }}
+                </h3>
+
+            </div>
+        </div>
+
+
+        <div class="col-xl-3 col-md-6 col-6">
+            <div class="trip-stat-card trip-stat-active">
+
+                <div class="trip-stat-top">
+                    <span class="trip-stat-label">In Progress</span>
+
+                    <div class="trip-stat-icon">
+                        <i class="bi bi-truck"></i>
+                    </div>
+                </div>
+
+                <h3 class="trip-stat-value">
+                    {{ statistics.active_trips or 0 }}
+                </h3>
+
+            </div>
+        </div>
+
+
+        <div class="col-xl-3 col-md-6 col-6">
+            <div class="trip-stat-card trip-stat-completed">
+
+                <div class="trip-stat-top">
+                    <span class="trip-stat-label">Completed Trips</span>
+
+                    <div class="trip-stat-icon">
+                        <i class="bi bi-check-circle"></i>
+                    </div>
+                </div>
+
+                <h3 class="trip-stat-value">
+                    {{ statistics.completed_trips or 0 }}
+                </h3>
+
+            </div>
+        </div>
+
+    </div>
+
+
+    <!-- TRIP RECORDS -->
+    <div class="trip-table-card">
+
+        <div class="trip-table-header">
+
+            <div>
+                <h5>
+                    <i class="bi bi-list-ul me-2 text-success"></i>
+                    Trip Records
+                </h5>
+
+                <p>View and manage all registered transport journeys.</p>
+            </div>
+
+            <span class="badge bg-light text-dark border px-3 py-2">
+                <i class="bi bi-database me-1"></i>
+                {{ trips|length }} Records
+            </span>
+
+        </div>
+
+
+        <div class="trip-table-body">
+
+            {% if trips %}
+
+            <div class="table-responsive">
+
+                <table class="table trip-table align-middle">
+
+                    <thead>
+                        <tr>
+                            <th>Trip Number</th>
+                            <th>Route</th>
+                            <th>Departure</th>
+                            <th>Vehicle</th>
+                            <th>Assigned Driver</th>
+                            <th>Distance</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for trip in trips %}
+
+                        <tr>
+
+                            <td>
+                                <span class="trip-number">
+                                    {{ trip.trip_number }}
+                                </span>
+                            </td>
+
+
+                            <td>
+                                <div class="trip-route">
+
+                                    <span class="trip-route-origin">
+                                        <i class="bi bi-geo-alt-fill"></i>
+                                        {{ trip.origin }}
+                                    </span>
+
+                                    <span class="trip-route-destination">
+                                        <i class="bi bi-arrow-down-right me-1"></i>
+                                        {{ trip.destination }}
+                                    </span>
+
+                                </div>
+                            </td>
+
+
+                            <td>
+                                <div class="fw-semibold text-dark">
+                                    {{ trip.departure_date.strftime('%d %b %Y') if trip.departure_date else '—' }}
+                                </div>
+                            </td>
+
+
+                            <td>
+                                {% if trip.registration_number %}
+
+                                    <div class="trip-vehicle">
+                                        <i class="bi bi-truck me-1 text-success"></i>
+                                        {{ trip.registration_number }}
+                                    </div>
+
+                                    <small class="text-muted">
+                                        {{ trip.make or '' }} {{ trip.model or '' }}
+                                    </small>
+
+                                {% else %}
+
+                                    <span class="text-muted">
+                                        Not assigned
+                                    </span>
+
+                                {% endif %}
+                            </td>
+
+
+                            <td>
+                                <div class="trip-driver">
+                                    <i class="bi bi-person-circle me-1 text-secondary"></i>
+                                    {{ trip.driver_name or 'Not assigned' }}
+                                </div>
+                            </td>
+
+
+                            <td>
+                                <span class="fw-semibold text-dark">
+                                    {{ "%.2f"|format(trip.distance_km or 0) }}
+                                </span>
+                                <small class="text-muted">KM</small>
+                            </td>
+
+
+                            <td>
+
+                                {% if trip.trip_status == 'Completed' %}
+
+                                    <span class="trip-status status-completed">
+                                        <i class="bi bi-check-circle me-1"></i>
+                                        Completed
+                                    </span>
+
+                                {% elif trip.trip_status == 'In Progress' %}
+
+                                    <span class="trip-status status-progress">
+                                        <i class="bi bi-arrow-repeat me-1"></i>
+                                        In Progress
+                                    </span>
+
+                                {% elif trip.trip_status == 'Cancelled' %}
+
+                                    <span class="trip-status status-cancelled">
+                                        <i class="bi bi-x-circle me-1"></i>
+                                        Cancelled
+                                    </span>
+
+                                {% else %}
+
+                                    <span class="trip-status status-planned">
+                                        <i class="bi bi-calendar-event me-1"></i>
+                                        Planned
+                                    </span>
+
+                                {% endif %}
+
+                            </td>
+
+
+                            <td>
+                                <a href="{{ url_for('trip_profile', trip_id=trip.id) }}"
+                                   class="trip-view-btn">
+
+                                    <i class="bi bi-eye me-1"></i>
+                                    View Details
+
+                                </a>
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            {% else %}
+
+            <!-- EMPTY STATE -->
+            <div class="trip-empty-state">
+
+                <div class="trip-empty-icon">
+                    <i class="bi bi-signpost-split"></i>
+                </div>
+
+                <h5>No Trips Registered Yet</h5>
+
+                <p>
+                    Your transport journeys will appear here once
+                    you register your first trip.
+                </p>
+
+                <a href="{{ url_for('trip_register') }}"
+                   class="btn btn-success px-4 py-2 mt-2">
+
+                    <i class="bi bi-plus-circle me-2"></i>
+                    Register First Trip
+
+                </a>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

@@ -1,0 +1,323 @@
+{% extends "base.html" %}
+
+{% block title %}Maintenance Management | CODE-BREAK LOGISTICS 360{% endblock %}
+
+{% block page_heading %}Maintenance Management{% endblock %}
+
+{% block page_description %}
+Monitor vehicle servicing, repairs, maintenance schedules and fleet maintenance expenditure.
+{% endblock %}
+
+{% block content %}
+
+<div class="welcome-banner">
+    <div>
+        <span class="welcome-label">MAINTENANCE MANAGEMENT</span>
+        <h2>Vehicle Maintenance & Repairs</h2>
+        <p>
+            Manage vehicle servicing, track repairs, monitor maintenance
+            schedules and control fleet maintenance expenses.
+        </p>
+    </div>
+
+    <div class="welcome-icon">🔧</div>
+</div>
+
+
+<!-- MAINTENANCE STATISTICS -->
+
+<div class="section-heading">
+    <h5>Maintenance Overview</h5>
+    <span>Maintenance records and expenditure summary</span>
+</div>
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-icon blue">📋</div>
+        <span>Total Maintenance Records</span>
+        <h3>{{ total_records }}</h3>
+        <small>All recorded maintenance activities</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon orange">💰</div>
+        <span>Total Expenditure</span>
+        <h3>KSh {{ "{:,.2f}".format(total_expenditure or 0) }}</h3>
+        <small>Overall maintenance spending</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon purple">📅</div>
+        <span>Scheduled Maintenance</span>
+        <h3>{{ scheduled_records }}</h3>
+        <small>Upcoming maintenance activities</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon teal">⚙️</div>
+        <span>In Progress</span>
+        <h3>{{ in_progress_records }}</h3>
+        <small>Ongoing maintenance activities</small>
+    </div>
+
+</div>
+
+
+<!-- MAINTENANCE REGISTER -->
+
+<div class="section-heading mt-5">
+
+    <div>
+        <h5>Maintenance Register</h5>
+        <span>All vehicle maintenance and repair records</span>
+    </div>
+
+    <a href="{{ url_for('maintenance_new') }}" class="btn btn-success">
+        + Record Maintenance
+    </a>
+
+</div>
+
+
+<!-- SEARCH AND FILTER -->
+
+<div class="workspace-card mt-3 mb-3">
+
+    <form method="GET" action="{{ url_for('maintenance') }}">
+
+        <div class="row g-2 align-items-center">
+
+            <div class="col-md-7">
+
+                <input
+                    type="text"
+                    name="search"
+                    class="form-control"
+                    placeholder="Search vehicle, maintenance type, garage or description..."
+                    value="{{ search }}"
+                >
+
+            </div>
+
+            <div class="col-md-3">
+
+                <select name="status" class="form-select">
+
+                    <option value="">All Maintenance Statuses</option>
+
+                    <option value="Scheduled"
+                        {% if status_filter == 'Scheduled' %}selected{% endif %}>
+                        Scheduled
+                    </option>
+
+                    <option value="In Progress"
+                        {% if status_filter == 'In Progress' %}selected{% endif %}>
+                        In Progress
+                    </option>
+
+                    <option value="Completed"
+                        {% if status_filter == 'Completed' %}selected{% endif %}>
+                        Completed
+                    </option>
+
+                    <option value="Cancelled"
+                        {% if status_filter == 'Cancelled' %}selected{% endif %}>
+                        Cancelled
+                    </option>
+
+                </select>
+
+            </div>
+
+            <div class="col-md-2 d-flex gap-2">
+
+                <button type="submit" class="btn btn-primary w-100">
+                    Search
+                </button>
+
+                <a href="{{ url_for('maintenance') }}"
+                   class="btn btn-outline-secondary">
+                    Reset
+                </a>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+<!-- MAINTENANCE TABLE -->
+
+<div class="workspace-card mt-3">
+
+    <div class="table-responsive">
+
+        <table class="table align-middle">
+
+            <thead>
+
+                <tr>
+                    <th>Date</th>
+                    <th>Vehicle</th>
+                    <th>Maintenance Type</th>
+                    <th>Service Provider</th>
+                    <th>Odometer</th>
+                    <th>Total Cost</th>
+                    <th>Next Service</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+
+            </thead>
+
+            <tbody>
+
+                {% for record in maintenance_records %}
+
+                <tr>
+
+                    <td>
+                        {{ record.maintenance_date.strftime('%d %b %Y') if record.maintenance_date else '-' }}
+                    </td>
+
+                    <td>
+                        <strong>{{ record.registration_number }}</strong>
+                        <br>
+                        <small class="text-muted">
+                            {{ record.make }} {{ record.model }}
+                        </small>
+                    </td>
+
+                    <td>
+                        {{ record.maintenance_type }}
+                    </td>
+
+                    <td>
+                        {{ record.service_provider or 'Not Specified' }}
+                    </td>
+
+                    <td>
+                        {{ "{:,.2f}".format(record.odometer_reading or 0) }}
+                    </td>
+
+                    <td>
+                        <strong>
+                            KSh {{ "{:,.2f}".format(record.total_cost or 0) }}
+                        </strong>
+                    </td>
+
+                    <td>
+                        {{ record.next_service_date.strftime('%d %b %Y') if record.next_service_date else '-' }}
+                    </td>
+
+                    <td>
+
+                        {% if record.maintenance_status == 'Completed' %}
+
+                            <span class="badge bg-success">
+                                Completed
+                            </span>
+
+                        {% elif record.maintenance_status == 'Scheduled' %}
+
+                            <span class="badge bg-primary">
+                                Scheduled
+                            </span>
+
+                        {% elif record.maintenance_status == 'In Progress' %}
+
+                            <span class="badge bg-warning text-dark">
+                                In Progress
+                            </span>
+
+                        {% else %}
+
+                            <span class="badge bg-secondary">
+                                {{ record.maintenance_status }}
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <td>
+
+                        <div class="d-flex gap-2 flex-wrap">
+
+                            <a
+                                href="{{ url_for('maintenance_profile', maintenance_id=record.id) }}"
+                                class="btn btn-sm btn-outline-primary"
+                                title="View maintenance record"
+                            >
+                                View
+                            </a>
+
+                            <a
+                                href="{{ url_for('maintenance_edit', maintenance_id=record.id) }}"
+                                class="btn btn-sm btn-outline-success"
+                                title="Edit maintenance record"
+                            >
+                                Edit
+                            </a>
+
+                            <form
+                                action="{{ url_for('maintenance_delete', maintenance_id=record.id) }}"
+                                method="POST"
+                                onsubmit="return confirm('Are you sure you want to delete this maintenance record?');"
+                            >
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-sm btn-outline-danger"
+                                    title="Delete maintenance record"
+                                >
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% else %}
+
+                <tr>
+
+                    <td colspan="9" class="text-center py-5">
+
+                        <div style="font-size: 35px;">🔧</div>
+
+                        <h5 class="mt-2">No maintenance records found</h5>
+
+                        <p class="text-muted mb-3">
+                            Vehicle maintenance activities will appear here
+                            once they are recorded.
+                        </p>
+
+                        <a href="{{ url_for('maintenance_new') }}"
+                           class="btn btn-success">
+                            + Record First Maintenance
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

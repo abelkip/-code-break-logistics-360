@@ -1,0 +1,222 @@
+{% extends "base.html" %}
+
+{% block title %}Customer Profile | CODE-BREAK LOGISTICS 360{% endblock %}
+
+{% block page_heading %}Customer Profile{% endblock %}
+
+{% block page_description %}
+View customer details and manage their account information.
+{% endblock %}
+
+{% block content %}
+
+<div class="welcome-banner">
+    <div>
+        <span class="welcome-label">CUSTOMER MANAGEMENT</span>
+        <h2>{{ customer_record.customer_name }}</h2>
+        <p>Customer Code: {{ customer_record.customer_code }}</p>
+    </div>
+
+    <div class="d-flex gap-2">
+        <a href="{{ url_for('customer_edit', customer_id=customer_record.id) }}"
+           class="btn btn-primary">
+            Edit Customer
+        </a>
+
+        <a href="{{ url_for('customers') }}"
+           class="btn btn-outline-secondary">
+            Back to Customers
+        </a>
+    </div>
+</div>
+
+
+<!-- CUSTOMER OVERVIEW -->
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-card-content">
+            <span>Customer Type</span>
+            <h3>{{ customer_record.customer_type }}</h3>
+        </div>
+        <div class="stat-icon">👤</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-content">
+            <span>Account Status</span>
+            <h3>{{ customer_record.customer_status }}</h3>
+        </div>
+        <div class="stat-icon">✓</div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-card-content">
+            <span>Primary Phone</span>
+            <h3>{{ customer_record.phone }}</h3>
+        </div>
+        <div class="stat-icon">☎</div>
+    </div>
+
+</div>
+
+
+<!-- CUSTOMER DETAILS -->
+<div class="workspace-card">
+
+    <div class="section-heading">
+        <div>
+            <h3>Customer Information</h3>
+            <p>Registered customer and business account details.</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-md-6">
+            <small class="text-muted">Customer Code</small>
+            <h6>{{ customer_record.customer_code }}</h6>
+        </div>
+
+        <div class="col-md-6">
+            <small class="text-muted">Customer Name</small>
+            <h6>{{ customer_record.customer_name }}</h6>
+        </div>
+
+        <div class="col-md-6">
+            <small class="text-muted">Customer Type</small>
+            <h6>{{ customer_record.customer_type }}</h6>
+        </div>
+
+        <div class="col-md-6">
+            <small class="text-muted">Company Name</small>
+            <h6>{{ customer_record.company_name or 'N/A' }}</h6>
+        </div>
+
+        <div class="col-md-6">
+            <small class="text-muted">Contact Person</small>
+            <h6>{{ customer_record.contact_person or 'N/A' }}</h6>
+        </div>
+
+        <div class="col-md-6">
+            <small class="text-muted">Primary Phone</small>
+            <h6>{{ customer_record.phone }}</h6>
+        </div>
+
+        <div class="col-md-6">
+            <small class="text-muted">Alternative Phone</small>
+            <h6>{{ customer_record.alternative_phone or 'N/A' }}</h6>
+        </div>
+
+        <div class="col-md-6">
+            <small class="text-muted">Email Address</small>
+            <h6>{{ customer_record.email or 'N/A' }}</h6>
+        </div>
+
+        <div class="col-md-6">
+            <small class="text-muted">Tax PIN</small>
+            <h6>{{ customer_record.tax_pin or 'N/A' }}</h6>
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- LOCATION DETAILS -->
+<div class="workspace-card mt-4">
+
+    <div class="section-heading">
+        <div>
+            <h3>Location Information</h3>
+            <p>Customer's registered physical location.</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-md-12">
+            <small class="text-muted">Physical Address</small>
+            <h6>{{ customer_record.address or 'N/A' }}</h6>
+        </div>
+
+        <div class="col-md-6">
+            <small class="text-muted">City / Town</small>
+            <h6>{{ customer_record.city or 'N/A' }}</h6>
+        </div>
+
+        <div class="col-md-6">
+            <small class="text-muted">County</small>
+            <h6>{{ customer_record.county or 'N/A' }}</h6>
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ACCOUNT DETAILS -->
+<div class="workspace-card mt-4">
+
+    <div class="section-heading">
+        <div>
+            <h3>Account Information</h3>
+            <p>Customer account status and additional notes.</p>
+        </div>
+    </div>
+
+    <div class="row g-4">
+
+        <div class="col-md-6">
+            <small class="text-muted">Account Status</small>
+            <h6>
+                {% if customer_record.customer_status == 'Active' %}
+                    <span class="badge bg-success">Active</span>
+                {% else %}
+                    <span class="badge bg-danger">Inactive</span>
+                {% endif %}
+            </h6>
+        </div>
+
+        <div class="col-md-6">
+            <small class="text-muted">Date Registered</small>
+            <h6>
+                {{ customer_record.created_at.strftime('%d %B %Y') if customer_record.created_at else 'N/A' }}
+            </h6>
+        </div>
+
+        <div class="col-md-12">
+            <small class="text-muted">Additional Notes</small>
+            <p class="mb-0">
+                {{ customer_record.notes or 'No additional notes available.' }}
+            </p>
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- DELETE CUSTOMER -->
+<div class="workspace-card mt-4">
+
+    <div class="section-heading">
+        <div>
+            <h3>Danger Zone</h3>
+            <p>Permanently remove this customer record.</p>
+        </div>
+    </div>
+
+    <form method="POST"
+          action="{{ url_for('customer_delete', customer_id=customer_record.id) }}"
+          onsubmit="return confirm('Are you sure you want to permanently delete this customer? This action cannot be undone.');">
+
+        <button type="submit" class="btn btn-danger">
+            Delete Customer
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}

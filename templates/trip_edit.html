@@ -1,0 +1,496 @@
+{% extends "base.html" %}
+
+{% block title %}Edit Trip | CODE-BREAK LOGISTICS 360{% endblock %}
+
+{% block page_heading %}Edit Trip{% endblock %}
+
+{% block page_description %}
+Update journey details and transport assignments.
+{% endblock %}
+
+{% block content %}
+
+<style>
+    .edit-trip {
+        --edit-primary: #155eef;
+        --edit-dark: #10233f;
+        --edit-muted: #718096;
+        --edit-border: #e6ebf2;
+    }
+
+    .edit-hero {
+        background: linear-gradient(120deg, #10233f, #174a82, #155eef);
+        border-radius: 15px;
+        padding: 26px 30px;
+        color: white;
+        box-shadow: 0 8px 25px rgba(16,35,63,.13);
+    }
+
+    .edit-hero h4 {
+        font-weight: 800;
+        margin: 7px 0;
+    }
+
+    .edit-hero p {
+        font-size: 13px;
+        opacity: .8;
+        margin: 0;
+    }
+
+    .edit-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 11px 17px;
+        background: rgba(255,255,255,.12);
+        color: white;
+        border: 1px solid rgba(255,255,255,.25);
+        border-radius: 9px;
+        text-decoration: none;
+        font-size: 13px;
+        font-weight: 700;
+        transition: .2s;
+    }
+
+    .edit-back:hover {
+        background: white;
+        color: #155eef;
+    }
+
+    .edit-section {
+        background: white;
+        border: 1px solid var(--edit-border);
+        border-radius: 14px;
+        box-shadow: 0 4px 16px rgba(16,35,63,.035);
+        overflow: hidden;
+    }
+
+    .edit-section-header {
+        padding: 19px 23px;
+        border-bottom: 1px solid var(--edit-border);
+        display: flex;
+        align-items: center;
+        gap: 13px;
+    }
+
+    .edit-section-icon {
+        width: 42px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 11px;
+        font-size: 19px;
+    }
+
+    .edit-blue { background: #e8f0ff; color: #155eef; }
+    .edit-green { background: #e2f8ec; color: #15934b; }
+    .edit-orange { background: #fff1df; color: #d97706; }
+
+    .edit-section-header h5 {
+        color: var(--edit-dark);
+        font-size: 15px;
+        font-weight: 800;
+        margin: 0;
+    }
+
+    .edit-section-header small {
+        display: block;
+        color: var(--edit-muted);
+        font-size: 12px;
+        margin-top: 3px;
+    }
+
+    .edit-section-body {
+        padding: 25px;
+    }
+
+    .edit-trip .form-label {
+        font-size: 12px;
+        font-weight: 700;
+        color: #35445a;
+        margin-bottom: 8px;
+    }
+
+    .edit-trip .form-control,
+    .edit-trip .form-select {
+        min-height: 46px;
+        border: 1px solid #dce3ed;
+        border-radius: 9px;
+        padding: 10px 13px;
+        font-size: 13px;
+        color: #26364d;
+        background-color: #fff;
+        transition: .2s ease;
+    }
+
+    .edit-trip .form-control:focus,
+    .edit-trip .form-select:focus {
+        border-color: #155eef;
+        box-shadow: 0 0 0 3px rgba(21,94,239,.10);
+    }
+
+    .edit-trip .form-control[readonly] {
+        background: #f3f6fa;
+        color: #64748b;
+        font-weight: 700;
+    }
+
+    .edit-trip textarea.form-control {
+        min-height: 120px;
+        resize: vertical;
+    }
+
+    .edit-help {
+        font-size: 11px;
+        color: var(--edit-muted);
+        margin-top: 6px;
+    }
+
+    .edit-required {
+        color: #dc3545;
+    }
+
+    .edit-actions {
+        background: white;
+        border: 1px solid var(--edit-border);
+        border-radius: 13px;
+        padding: 17px 20px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        box-shadow: 0 4px 15px rgba(16,35,63,.035);
+    }
+
+    .edit-actions-note {
+        font-size: 12px;
+        color: var(--edit-muted);
+    }
+
+    .edit-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 11px 20px;
+        border-radius: 9px;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+        border: 0;
+        transition: .2s;
+        cursor: pointer;
+    }
+
+    .edit-btn:hover {
+        transform: translateY(-2px);
+    }
+
+    .edit-cancel {
+        background: #f1f4f8;
+        color: #475569;
+        border: 1px solid #e2e8f0;
+    }
+
+    .edit-save {
+        background: #155eef;
+        color: white;
+        box-shadow: 0 4px 12px rgba(21,94,239,.2);
+    }
+
+    .edit-save:hover {
+        background: #104bc2;
+        color: white;
+    }
+
+    @media(max-width: 576px) {
+        .edit-hero { padding: 22px; }
+        .edit-section-body { padding: 19px; }
+        .edit-actions { align-items: stretch; }
+        .edit-actions > div:last-child {
+            display: flex;
+            width: 100%;
+        }
+        .edit-actions .edit-btn { flex: 1; }
+    }
+</style>
+
+<div class="container-fluid px-0 edit-trip">
+
+    <!-- PAGE HERO -->
+    <div class="edit-hero mb-4">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+            <div>
+                <div style="font-size:11px;font-weight:700;letter-spacing:1.4px;opacity:.7;text-transform:uppercase;">
+                    Transport Operations / Edit Record
+                </div>
+
+                <h4>
+                    <i class="bi bi-pencil-square me-2"></i>
+                    {{ trip.trip_number }}
+                </h4>
+
+                <p>Modify journey information, vehicle and driver assignments.</p>
+            </div>
+
+            <a href="{{ url_for('trip_profile', trip_id=trip.id) }}"
+               class="edit-back">
+                <i class="bi bi-arrow-left"></i>
+                Back to Trip
+            </a>
+
+        </div>
+
+    </div>
+
+    <form method="POST"
+          action="{{ url_for('trip_edit', trip_id=trip.id) }}">
+
+        <!-- JOURNEY DETAILS -->
+        <div class="edit-section mb-4">
+
+            <div class="edit-section-header">
+
+                <div class="edit-section-icon edit-blue">
+                    <i class="bi bi-signpost-split"></i>
+                </div>
+
+                <div>
+                    <h5>Journey Details</h5>
+                    <small>Update the route, dates and trip information.</small>
+                </div>
+
+            </div>
+
+            <div class="edit-section-body">
+
+                <div class="row g-4">
+
+                    <div class="col-md-6">
+                        <label class="form-label">Trip Number</label>
+                        <input type="text"
+                               class="form-control"
+                               value="{{ trip.trip_number }}"
+                               readonly>
+                        <div class="edit-help">Automatically generated trip reference.</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Trip Status</label>
+                        <input type="text"
+                               class="form-control"
+                               value="{{ trip.trip_status }}"
+                               readonly>
+                        <div class="edit-help">Status is displayed for reference.</div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            Origin <span class="edit-required">*</span>
+                        </label>
+                        <input type="text"
+                               name="origin"
+                               class="form-control"
+                               value="{{ trip.origin }}"
+                               placeholder="Enter departure location"
+                               required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            Destination <span class="edit-required">*</span>
+                        </label>
+                        <input type="text"
+                               name="destination"
+                               class="form-control"
+                               value="{{ trip.destination }}"
+                               placeholder="Enter destination"
+                               required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">
+                            Departure Date <span class="edit-required">*</span>
+                        </label>
+                        <input type="date"
+                               name="departure_date"
+                               class="form-control"
+                               value="{{ trip.departure_date.strftime('%Y-%m-%d') if trip.departure_date else '' }}"
+                               required>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Expected Return Date</label>
+                        <input type="date"
+                               name="expected_return_date"
+                               class="form-control"
+                               value="{{ trip.expected_return_date.strftime('%Y-%m-%d') if trip.expected_return_date else '' }}">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Estimated Distance (KM)</label>
+                        <input type="number"
+                               name="distance_km"
+                               class="form-control"
+                               min="0"
+                               step="0.01"
+                               value="{{ trip.distance_km or 0 }}"
+                               placeholder="Enter distance">
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Trip Purpose</label>
+                        <input type="text"
+                               name="purpose"
+                               class="form-control"
+                               value="{{ trip.purpose or '' }}"
+                               placeholder="e.g. Goods transportation">
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- VEHICLE AND DRIVER -->
+        <div class="edit-section mb-4">
+
+            <div class="edit-section-header">
+
+                <div class="edit-section-icon edit-green">
+                    <i class="bi bi-truck"></i>
+                </div>
+
+                <div>
+                    <h5>Vehicle & Driver Assignment</h5>
+                    <small>Manage the resources assigned to this trip.</small>
+                </div>
+
+            </div>
+
+            <div class="edit-section-body">
+
+                <div class="row g-4">
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">Assigned Vehicle</label>
+
+                        <select name="vehicle_id" class="form-select">
+
+                            <option value="">No Vehicle Assigned</option>
+
+                            {% for vehicle in vehicles %}
+                            <option value="{{ vehicle.id }}"
+                                {% if trip.vehicle_id == vehicle.id %}selected{% endif %}>
+
+                                {{ vehicle.registration_number }}
+                                - {{ vehicle.make }} {{ vehicle.model }}
+
+                            </option>
+                            {% endfor %}
+
+                        </select>
+
+                        <div class="edit-help">
+                            Select the vehicle responsible for this journey.
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">Assigned Driver</label>
+
+                        <select name="driver_id" class="form-select">
+
+                            <option value="">No Driver Assigned</option>
+
+                            {% for driver in drivers %}
+                            <option value="{{ driver.id }}"
+                                {% if trip.driver_id == driver.id %}selected{% endif %}>
+
+                                {{ driver.full_name }}
+                                ({{ driver.driver_code }})
+
+                            </option>
+                            {% endfor %}
+
+                        </select>
+
+                        <div class="edit-help">
+                            Select the driver assigned to this journey.
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ADDITIONAL INFORMATION -->
+        <div class="edit-section mb-4">
+
+            <div class="edit-section-header">
+
+                <div class="edit-section-icon edit-orange">
+                    <i class="bi bi-card-text"></i>
+                </div>
+
+                <div>
+                    <h5>Additional Information</h5>
+                    <small>Record instructions and other relevant trip notes.</small>
+                </div>
+
+            </div>
+
+            <div class="edit-section-body">
+
+                <label class="form-label">Trip Notes</label>
+
+                <textarea name="notes"
+                          class="form-control"
+                          rows="5"
+                          placeholder="Enter additional trip information, instructions or remarks...">{{ trip.notes or '' }}</textarea>
+
+            </div>
+
+        </div>
+
+        <!-- ACTIONS -->
+        <div class="edit-actions mb-4">
+
+            <div class="edit-actions-note">
+                <i class="bi bi-info-circle me-1"></i>
+                Review your changes before saving this trip.
+            </div>
+
+            <div class="d-flex gap-2">
+
+                <a href="{{ url_for('trip_profile', trip_id=trip.id) }}"
+                   class="edit-btn edit-cancel">
+                    <i class="bi bi-x-circle"></i>
+                    Cancel
+                </a>
+
+                <button type="submit" class="edit-btn edit-save">
+                    <i class="bi bi-check-circle"></i>
+                    Save Changes
+                </button>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

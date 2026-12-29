@@ -1,0 +1,749 @@
+{% extends "base.html" %}
+
+{% block title %}{{ form_title }} | CODE-BREAK LOGISTICS 360{% endblock %}
+
+{% block page_heading %}{{ form_title }}{% endblock %}
+
+{% block page_description %}
+{% if vehicle %}
+    Update and maintain the information for {{ vehicle.registration_number }}.
+{% else %}
+    Register a new vehicle and maintain accurate fleet information.
+{% endif %}
+{% endblock %}
+
+{% block content %}
+
+<style>
+    .vehicle-form-page {
+        --vf-primary: #12345a;
+        --vf-blue: #1769aa;
+        --vf-muted: #718096;
+        --vf-border: #e5ebf2;
+        padding-bottom: 25px;
+    }
+
+    .vehicle-form-hero {
+        background: linear-gradient(120deg, #102b4c, #174c7e 65%, #1677a8);
+        color: #fff;
+        padding: 30px;
+        border-radius: 17px;
+        margin-bottom: 25px;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 8px 24px rgba(16, 43, 76, .16);
+    }
+
+    .vehicle-form-hero::after {
+        content: "\f5e1";
+        font-family: "bootstrap-icons";
+        position: absolute;
+        right: 35px;
+        top: 5px;
+        font-size: 125px;
+        opacity: .09;
+        transform: rotate(-12deg);
+    }
+
+    .vehicle-form-hero h3 {
+        font-weight: 800;
+        font-size: 25px;
+        margin-bottom: 8px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .vehicle-form-hero p {
+        color: rgba(255,255,255,.78);
+        margin: 0;
+        font-size: 13px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .vehicle-form-hero .hero-tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: rgba(255,255,255,.13);
+        border: 1px solid rgba(255,255,255,.2);
+        padding: 7px 12px;
+        border-radius: 30px;
+        font-size: 11px;
+        font-weight: 700;
+        margin-bottom: 13px;
+        letter-spacing: .5px;
+        position: relative;
+        z-index: 1;
+    }
+
+    .vehicle-form-card {
+        background: #fff;
+        border: 1px solid var(--vf-border);
+        border-radius: 15px;
+        margin-bottom: 21px;
+        overflow: hidden;
+        box-shadow: 0 4px 15px rgba(20, 43, 70, .045);
+        transition: box-shadow .2s ease, transform .2s ease;
+    }
+
+    .vehicle-form-card:hover {
+        box-shadow: 0 7px 22px rgba(20, 43, 70, .075);
+    }
+
+    .vehicle-section-header {
+        padding: 19px 23px;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        border-bottom: 1px solid var(--vf-border);
+        background: #fbfcfe;
+    }
+
+    .vehicle-section-icon {
+        width: 43px;
+        height: 43px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 19px;
+        flex-shrink: 0;
+    }
+
+    .icon-blue {
+        background: #e8f1fc;
+        color: #1769aa;
+    }
+
+    .icon-green {
+        background: #e5f7ef;
+        color: #16865b;
+    }
+
+    .icon-purple {
+        background: #f0eaff;
+        color: #7551bd;
+    }
+
+    .icon-orange {
+        background: #fff1e4;
+        color: #d47b28;
+    }
+
+    .icon-teal {
+        background: #e3f6f5;
+        color: #168b86;
+    }
+
+    .vehicle-section-header h5 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 800;
+        color: var(--vf-primary);
+    }
+
+    .vehicle-section-header small {
+        display: block;
+        margin-top: 3px;
+        color: var(--vf-muted);
+        font-size: 11px;
+    }
+
+    .vehicle-section-body {
+        padding: 25px;
+    }
+
+    .vehicle-form-page .form-label {
+        color: #34465b;
+        font-size: 12px;
+        font-weight: 750;
+        margin-bottom: 8px;
+    }
+
+    .vehicle-form-page .required-mark {
+        color: #e05252;
+    }
+
+    .vehicle-form-page .form-control,
+    .vehicle-form-page .form-select {
+        min-height: 45px;
+        border: 1px solid #dce4ed;
+        border-radius: 9px;
+        font-size: 13px;
+        color: #25364a;
+        padding: 10px 13px;
+        background-color: #fff;
+        transition: all .2s ease;
+    }
+
+    .vehicle-form-page .form-control::placeholder {
+        color: #a5b0bd;
+    }
+
+    .vehicle-form-page .form-control:focus,
+    .vehicle-form-page .form-select:focus {
+        border-color: #3988c7;
+        box-shadow: 0 0 0 3px rgba(57, 136, 199, .12);
+        outline: none;
+    }
+
+    .vehicle-form-page textarea.form-control {
+        min-height: 115px;
+        resize: vertical;
+    }
+
+    .vehicle-field {
+        margin-bottom: 3px;
+    }
+
+    .vehicle-field-hint {
+        color: #8995a4;
+        font-size: 10px;
+        margin-top: 6px;
+    }
+
+    .vehicle-form-actions {
+        background: #fff;
+        border: 1px solid var(--vf-border);
+        border-radius: 14px;
+        padding: 18px 22px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        box-shadow: 0 4px 15px rgba(20, 43, 70, .045);
+    }
+
+    .vehicle-form-actions .btn {
+        padding: 11px 20px;
+        border-radius: 9px;
+        font-size: 12px;
+        font-weight: 750;
+        transition: all .2s ease;
+    }
+
+    .vehicle-btn-back {
+        border: 1px solid #dce4ed;
+        color: #506176;
+        background: #fff;
+    }
+
+    .vehicle-btn-back:hover {
+        background: #f1f5f9;
+        color: #12345a;
+        border-color: #b9c8d8;
+    }
+
+    .vehicle-btn-save {
+        background: linear-gradient(120deg, #137b59, #15966b);
+        color: #fff;
+        border: none;
+        box-shadow: 0 4px 10px rgba(21, 150, 107, .18);
+    }
+
+    .vehicle-btn-save:hover {
+        background: linear-gradient(120deg, #106849, #117e59);
+        color: #fff;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 14px rgba(21, 150, 107, .25);
+    }
+
+    .vehicle-form-footer-note {
+        font-size: 11px;
+        color: #8491a0;
+    }
+
+    @media (max-width: 768px) {
+        .vehicle-form-hero {
+            padding: 23px 19px;
+        }
+
+        .vehicle-form-hero h3 {
+            font-size: 21px;
+        }
+
+        .vehicle-form-hero::after {
+            font-size: 80px;
+            right: 10px;
+            top: 25px;
+        }
+
+        .vehicle-section-body {
+            padding: 19px;
+        }
+
+        .vehicle-section-header {
+            padding: 16px 19px;
+        }
+
+        .vehicle-form-actions {
+            align-items: stretch;
+        }
+
+        .vehicle-form-actions .btn {
+            width: 100%;
+        }
+    }
+</style>
+
+
+<div class="vehicle-form-page">
+
+    <!-- PREMIUM FORM HERO -->
+
+    <div class="vehicle-form-hero">
+
+        <div class="hero-tag">
+            <i class="bi bi-truck-front-fill"></i>
+            FLEET MANAGEMENT
+        </div>
+
+        {% if vehicle %}
+
+            <h3>Update Vehicle Information</h3>
+
+            <p>
+                Modify vehicle specifications, operational details and compliance records.
+                All changes will be reflected in your fleet records.
+            </p>
+
+        {% else %}
+
+            <h3>Add a New Fleet Vehicle</h3>
+
+            <p>
+                Register a vehicle into your fleet and establish its identification,
+                specifications and operational records.
+            </p>
+
+        {% endif %}
+
+    </div>
+
+
+    <form method="POST">
+
+        <!-- VEHICLE IDENTIFICATION -->
+
+        <div class="vehicle-form-card">
+
+            <div class="vehicle-section-header">
+
+                <div class="vehicle-section-icon icon-blue">
+                    <i class="bi bi-truck-front-fill"></i>
+                </div>
+
+                <div>
+                    <h5>Vehicle Identification</h5>
+                    <small>Basic information used to identify your fleet vehicle.</small>
+                </div>
+
+            </div>
+
+            <div class="vehicle-section-body">
+
+                <div class="row g-4">
+
+                    <div class="col-md-6 vehicle-field">
+
+                        <label class="form-label">
+                            Registration Number <span class="required-mark">*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            name="registration_number"
+                            class="form-control"
+                            maxlength="30"
+                            value="{{ vehicle.registration_number if vehicle else '' }}"
+                            placeholder="e.g. KDA 123A"
+                            required
+                        >
+
+                        <div class="vehicle-field-hint">
+                            Enter the official vehicle registration number.
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-md-6 vehicle-field">
+
+                        <label class="form-label">
+                            Vehicle Type <span class="required-mark">*</span>
+                        </label>
+
+                        <select name="vehicle_type" class="form-select" required>
+
+                            <option value="">Select Vehicle Type</option>
+
+                            {% for type in ['Truck', 'Lorry', 'Pickup', 'Van', 'Trailer', 'Bus', 'Motorcycle', 'Other'] %}
+
+                            <option
+                                value="{{ type }}"
+                                {% if vehicle and vehicle.vehicle_type == type %}selected{% endif %}
+                            >
+                                {{ type }}
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="col-md-6 vehicle-field">
+
+                        <label class="form-label">
+                            Vehicle Make <span class="required-mark">*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            name="make"
+                            class="form-control"
+                            maxlength="100"
+                            value="{{ vehicle.make if vehicle else '' }}"
+                            placeholder="e.g. Isuzu"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="col-md-6 vehicle-field">
+
+                        <label class="form-label">
+                            Vehicle Model <span class="required-mark">*</span>
+                        </label>
+
+                        <input
+                            type="text"
+                            name="model"
+                            class="form-control"
+                            maxlength="100"
+                            value="{{ vehicle.model if vehicle else '' }}"
+                            placeholder="e.g. FRR"
+                            required
+                        >
+
+                    </div>
+
+
+                    <div class="col-md-6 vehicle-field">
+
+                        <label class="form-label">
+                            Manufacturing Year
+                        </label>
+
+                        <input
+                            type="number"
+                            name="manufacturing_year"
+                            class="form-control"
+                            min="1900"
+                            max="2100"
+                            value="{{ vehicle.manufacturing_year if vehicle and vehicle.manufacturing_year else '' }}"
+                            placeholder="e.g. 2022"
+                        >
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- VEHICLE SPECIFICATIONS -->
+
+        <div class="vehicle-form-card">
+
+            <div class="vehicle-section-header">
+
+                <div class="vehicle-section-icon icon-purple">
+                    <i class="bi bi-gear-wide-connected"></i>
+                </div>
+
+                <div>
+                    <h5>Vehicle Specifications</h5>
+                    <small>Technical details, load capacity and fuel information.</small>
+                </div>
+
+            </div>
+
+            <div class="vehicle-section-body">
+
+                <div class="row g-4">
+
+                    <div class="col-md-4 vehicle-field">
+
+                        <label class="form-label">
+                            Load Capacity (KG)
+                        </label>
+
+                        <input
+                            type="number"
+                            name="capacity_kg"
+                            class="form-control"
+                            min="0"
+                            step="0.01"
+                            value="{{ vehicle.capacity_kg if vehicle else '0' }}"
+                            placeholder="e.g. 5000"
+                        >
+
+                    </div>
+
+
+                    <div class="col-md-4 vehicle-field">
+
+                        <label class="form-label">
+                            Fuel Type <span class="required-mark">*</span>
+                        </label>
+
+                        <select name="fuel_type" class="form-select" required>
+
+                            <option value="">Select Fuel Type</option>
+
+                            {% for fuel in ['Diesel', 'Petrol', 'Electric', 'Hybrid', 'Other'] %}
+
+                            <option
+                                value="{{ fuel }}"
+                                {% if vehicle and vehicle.fuel_type == fuel %}selected{% endif %}
+                            >
+                                {{ fuel }}
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="col-md-4 vehicle-field">
+
+                        <label class="form-label">
+                            Current Mileage (KM)
+                        </label>
+
+                        <input
+                            type="number"
+                            name="current_mileage"
+                            class="form-control"
+                            min="0"
+                            step="0.01"
+                            value="{{ vehicle.current_mileage if vehicle else '0' }}"
+                            placeholder="e.g. 85000"
+                        >
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- OPERATIONAL INFORMATION -->
+
+        <div class="vehicle-form-card">
+
+            <div class="vehicle-section-header">
+
+                <div class="vehicle-section-icon icon-green">
+                    <i class="bi bi-activity"></i>
+                </div>
+
+                <div>
+                    <h5>Operational Information</h5>
+                    <small>Manage the current operational condition of this vehicle.</small>
+                </div>
+
+            </div>
+
+            <div class="vehicle-section-body">
+
+                <div class="row g-4">
+
+                    <div class="col-md-6 vehicle-field">
+
+                        <label class="form-label">
+                            Operational Status
+                        </label>
+
+                        <select name="operational_status" class="form-select">
+
+                            {% for status in ['Available', 'On Trip', 'Under Maintenance', 'Inactive'] %}
+
+                            <option
+                                value="{{ status }}"
+                                {% if vehicle and vehicle.operational_status == status %}
+                                    selected
+                                {% elif not vehicle and status == 'Available' %}
+                                    selected
+                                {% endif %}
+                            >
+                                {{ status }}
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                        <div class="vehicle-field-hint">
+                            Select the vehicle's current operational status.
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- COMPLIANCE INFORMATION -->
+
+        <div class="vehicle-form-card">
+
+            <div class="vehicle-section-header">
+
+                <div class="vehicle-section-icon icon-orange">
+                    <i class="bi bi-shield-check"></i>
+                </div>
+
+                <div>
+                    <h5>Compliance Information</h5>
+                    <small>Maintain important insurance and inspection expiry records.</small>
+                </div>
+
+            </div>
+
+            <div class="vehicle-section-body">
+
+                <div class="row g-4">
+
+                    <div class="col-md-6 vehicle-field">
+
+                        <label class="form-label">
+                            Insurance Expiry Date
+                        </label>
+
+                        <input
+                            type="date"
+                            name="insurance_expiry"
+                            class="form-control"
+                            value="{{ vehicle.insurance_expiry.isoformat() if vehicle and vehicle.insurance_expiry else '' }}"
+                        >
+
+                    </div>
+
+
+                    <div class="col-md-6 vehicle-field">
+
+                        <label class="form-label">
+                            Inspection Expiry Date
+                        </label>
+
+                        <input
+                            type="date"
+                            name="inspection_expiry"
+                            class="form-control"
+                            value="{{ vehicle.inspection_expiry.isoformat() if vehicle and vehicle.inspection_expiry else '' }}"
+                        >
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ADDITIONAL INFORMATION -->
+
+        <div class="vehicle-form-card">
+
+            <div class="vehicle-section-header">
+
+                <div class="vehicle-section-icon icon-teal">
+                    <i class="bi bi-journal-text"></i>
+                </div>
+
+                <div>
+                    <h5>Additional Information</h5>
+                    <small>Record any other important details about this vehicle.</small>
+                </div>
+
+            </div>
+
+            <div class="vehicle-section-body">
+
+                <label class="form-label">
+                    Vehicle Notes
+                </label>
+
+                <textarea
+                    name="notes"
+                    class="form-control"
+                    rows="4"
+                    placeholder="Enter any additional information about this vehicle..."
+                >{{ vehicle.notes if vehicle and vehicle.notes else '' }}</textarea>
+
+                <div class="vehicle-field-hint">
+                    Optional information, observations or other relevant vehicle details.
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- FORM ACTIONS -->
+
+        <div class="vehicle-form-actions">
+
+            <div class="vehicle-form-footer-note">
+                <i class="bi bi-shield-lock me-1"></i>
+                Ensure all vehicle information is accurate before saving.
+            </div>
+
+            <div class="d-flex gap-2 flex-wrap">
+
+                <a
+                    href="{{ url_for('vehicles') }}"
+                    class="btn vehicle-btn-back"
+                >
+                    <i class="bi bi-arrow-left me-1"></i>
+                    Back to Fleet
+                </a>
+
+
+                <button type="submit" class="btn vehicle-btn-save">
+
+                    <i class="bi bi-check-circle-fill me-1"></i>
+
+                    {% if vehicle %}
+                        Update Vehicle
+                    {% else %}
+                        Register Vehicle
+                    {% endif %}
+
+                </button>
+
+            </div>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

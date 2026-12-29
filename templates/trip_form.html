@@ -1,0 +1,564 @@
+{% extends "base.html" %}
+
+{% block title %}Register Trip | CODE-BREAK LOGISTICS 360{% endblock %}
+
+{% block page_heading %}Register New Trip{% endblock %}
+
+{% block page_description %}
+Create a trip record and assign transport resources.
+{% endblock %}
+
+{% block content %}
+
+<style>
+.trip-form-wrapper {
+    max-width: 1200px;
+    margin: auto;
+}
+
+.trip-form-hero {
+    background: linear-gradient(120deg, #102b50, #087c73);
+    padding: 30px;
+    border-radius: 16px;
+    color: white;
+    margin-bottom: 25px;
+    position: relative;
+    overflow: hidden;
+}
+
+.trip-form-hero h4 {
+    font-weight: 800;
+    margin-bottom: 8px;
+}
+
+.trip-form-hero p {
+    color: rgba(255,255,255,.78);
+    margin: 0;
+    font-size: 13px;
+}
+
+.trip-hero-icon {
+    position: absolute;
+    right: 35px;
+    top: 10px;
+    font-size: 105px;
+    opacity: .12;
+}
+
+.trip-form-card {
+    background: white;
+    border: 1px solid #e9edf3;
+    border-radius: 14px;
+    margin-bottom: 22px;
+    overflow: hidden;
+    box-shadow: 0 5px 20px rgba(16,43,80,.045);
+    transition: .25s ease;
+}
+
+.trip-form-card:hover {
+    box-shadow: 0 8px 25px rgba(16,43,80,.075);
+}
+
+.trip-section-header {
+    padding: 19px 24px;
+    border-bottom: 1px solid #edf0f4;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.trip-section-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: #e9f7f3;
+    color: #087c73;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+}
+
+.trip-section-header h5 {
+    font-size: 16px;
+    font-weight: 800;
+    color: #102b50;
+    margin: 0;
+}
+
+.trip-section-header small {
+    color: #929cac;
+    font-size: 12px;
+}
+
+.trip-section-body {
+    padding: 25px;
+}
+
+.trip-form-wrapper .form-label {
+    color: #34445b;
+    font-weight: 650;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.trip-form-wrapper .form-control,
+.trip-form-wrapper .form-select {
+    min-height: 46px;
+    border: 1px solid #dfe5ed;
+    border-radius: 9px;
+    padding: 10px 13px;
+    font-size: 13px;
+    color: #24364d;
+    transition: .2s ease;
+}
+
+.trip-form-wrapper textarea.form-control {
+    min-height: 120px;
+}
+
+.trip-form-wrapper .form-control:focus,
+.trip-form-wrapper .form-select:focus {
+    border-color: #087c73;
+    box-shadow: 0 0 0 3px rgba(8,124,115,.10);
+}
+
+.trip-form-wrapper .form-control::placeholder {
+    color: #a5afbd;
+}
+
+.trip-required {
+    color: #e05252;
+}
+
+.trip-field-hint {
+    font-size: 11px;
+    color: #929cac;
+    margin-top: 6px;
+}
+
+.trip-location-highlight {
+    background: #f0f8f7;
+    border: 1px solid #dcefeb;
+    border-radius: 11px;
+    padding: 17px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 22px;
+}
+
+.trip-location-highlight i {
+    font-size: 25px;
+    color: #087c73;
+}
+
+.trip-location-highlight strong {
+    color: #102b50;
+    font-size: 13px;
+}
+
+.trip-location-highlight small {
+    display: block;
+    color: #8592a2;
+    font-size: 11px;
+}
+
+.trip-resource-info {
+    background: #eef8ff;
+    border: 1px solid #d9edff;
+    color: #315b80;
+    border-radius: 10px;
+    padding: 14px 17px;
+    font-size: 12px;
+    margin-top: 20px;
+}
+
+.trip-resource-warning {
+    display: block;
+    color: #c18416;
+    font-size: 11px;
+    margin-top: 7px;
+}
+
+.trip-form-actions {
+    background: white;
+    border: 1px solid #e9edf3;
+    border-radius: 13px;
+    padding: 19px 23px;
+    margin-bottom: 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.trip-form-actions .btn {
+    padding: 11px 23px;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.trip-submit-btn {
+    background: #087c73;
+    color: white;
+    border: 1px solid #087c73;
+}
+
+.trip-submit-btn:hover {
+    background: #06665f;
+    color: white;
+    transform: translateY(-1px);
+}
+
+.trip-cancel-btn {
+    background: white;
+    color: #566579;
+    border: 1px solid #dce2e9;
+}
+
+.trip-cancel-btn:hover {
+    background: #f3f5f8;
+}
+
+@media(max-width:576px) {
+    .trip-form-hero {
+        padding: 23px 20px;
+    }
+
+    .trip-hero-icon {
+        font-size: 65px;
+        right: 15px;
+        top: 25px;
+    }
+
+    .trip-section-body {
+        padding: 19px;
+    }
+
+    .trip-section-header {
+        padding: 16px 19px;
+    }
+
+    .trip-form-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .trip-form-actions .btn {
+        width: 100%;
+    }
+}
+</style>
+
+
+<div class="trip-form-wrapper">
+
+    <!-- HERO HEADER -->
+    <div class="trip-form-hero">
+
+        <div class="position-relative" style="z-index:2;">
+
+            <span class="badge bg-light text-success px-3 py-2 mb-3">
+                <i class="bi bi-signpost-split me-1"></i>
+                TRIP OPERATIONS
+            </span>
+
+            <h4>Register New Trip</h4>
+
+            <p>
+                Create a transport journey, define its route and assign
+                the appropriate vehicle and driver.
+            </p>
+
+        </div>
+
+        <i class="bi bi-truck trip-hero-icon"></i>
+
+    </div>
+
+
+    <form method="POST" action="{{ url_for('trip_register') }}">
+
+        <!-- JOURNEY DETAILS -->
+        <div class="trip-form-card">
+
+            <div class="trip-section-header">
+
+                <div class="trip-section-icon">
+                    <i class="bi bi-geo-alt"></i>
+                </div>
+
+                <div>
+                    <h5>Journey Details</h5>
+                    <small>Define the route and travel schedule</small>
+                </div>
+
+            </div>
+
+
+            <div class="trip-section-body">
+
+                <div class="trip-location-highlight">
+
+                    <i class="bi bi-signpost-split"></i>
+
+                    <div>
+                        <strong>Transport Route Configuration</strong>
+                        <small>Specify where the journey begins and where it ends.</small>
+                    </div>
+
+                </div>
+
+
+                <div class="row g-4">
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Origin <span class="trip-required">*</span>
+                        </label>
+
+                        <input type="text"
+                               name="origin"
+                               class="form-control"
+                               placeholder="Enter departure location"
+                               required>
+
+                    </div>
+
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Destination <span class="trip-required">*</span>
+                        </label>
+
+                        <input type="text"
+                               name="destination"
+                               class="form-control"
+                               placeholder="Enter destination location"
+                               required>
+
+                    </div>
+
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Departure Date <span class="trip-required">*</span>
+                        </label>
+
+                        <input type="date"
+                               name="departure_date"
+                               class="form-control"
+                               required>
+
+                    </div>
+
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Expected Return Date
+                        </label>
+
+                        <input type="date"
+                               name="expected_return_date"
+                               class="form-control">
+
+                    </div>
+
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">
+                            Estimated Distance (KM)
+                        </label>
+
+                        <input type="number"
+                               name="distance_km"
+                               class="form-control"
+                               min="0"
+                               step="0.01"
+                               placeholder="e.g. 250">
+
+                        <div class="trip-field-hint">
+                            Enter the estimated journey distance in kilometres.
+                        </div>
+
+                    </div>
+
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">Trip Purpose</label>
+
+                        <input type="text"
+                               name="purpose"
+                               class="form-control"
+                               placeholder="e.g. Customer delivery">
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- RESOURCE ASSIGNMENT -->
+        <div class="trip-form-card">
+
+            <div class="trip-section-header">
+
+                <div class="trip-section-icon">
+                    <i class="bi bi-truck"></i>
+                </div>
+
+                <div>
+                    <h5>Vehicle & Driver Assignment</h5>
+                    <small>Allocate transport resources to this journey</small>
+                </div>
+
+            </div>
+
+
+            <div class="trip-section-body">
+
+                <div class="row g-4">
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">Assign Vehicle</label>
+
+                        <select name="vehicle_id" class="form-select">
+
+                            <option value="">Select Vehicle</option>
+
+                            {% for vehicle in vehicles %}
+
+                            <option value="{{ vehicle.id }}">
+                                {{ vehicle.registration_number }}
+                                - {{ vehicle.make }} {{ vehicle.model }}
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                        {% if not vehicles %}
+
+                        <span class="trip-resource-warning">
+                            <i class="bi bi-exclamation-circle me-1"></i>
+                            No available vehicles found.
+                        </span>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <div class="col-md-6">
+
+                        <label class="form-label">Assign Driver</label>
+
+                        <select name="driver_id" class="form-select">
+
+                            <option value="">Select Driver</option>
+
+                            {% for driver in drivers %}
+
+                            <option value="{{ driver.id }}">
+                                {{ driver.full_name }} ({{ driver.driver_code }})
+                            </option>
+
+                            {% endfor %}
+
+                        </select>
+
+                        {% if not drivers %}
+
+                        <span class="trip-resource-warning">
+                            <i class="bi bi-exclamation-circle me-1"></i>
+                            No active drivers found.
+                        </span>
+
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+
+                <div class="trip-resource-info">
+                    <i class="bi bi-info-circle me-2"></i>
+                    Assign the appropriate vehicle and driver to ensure
+                    proper coordination of transport operations.
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ADDITIONAL INFORMATION -->
+        <div class="trip-form-card">
+
+            <div class="trip-section-header">
+
+                <div class="trip-section-icon">
+                    <i class="bi bi-journal-text"></i>
+                </div>
+
+                <div>
+                    <h5>Additional Information</h5>
+                    <small>Instructions and supplementary trip details</small>
+                </div>
+
+            </div>
+
+
+            <div class="trip-section-body">
+
+                <label class="form-label">Trip Notes</label>
+
+                <textarea name="notes"
+                          class="form-control"
+                          rows="4"
+                          placeholder="Enter delivery instructions, customer requirements, special transport instructions or any other relevant information..."></textarea>
+
+            </div>
+
+        </div>
+
+
+        <!-- FORM ACTIONS -->
+        <div class="trip-form-actions">
+
+            <a href="{{ url_for('trips') }}"
+               class="btn trip-cancel-btn">
+
+                <i class="bi bi-arrow-left me-2"></i>
+                Cancel & Return
+
+            </a>
+
+
+            <button type="submit" class="btn trip-submit-btn">
+
+                <i class="bi bi-check-circle me-2"></i>
+                Register Trip
+
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

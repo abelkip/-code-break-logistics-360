@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+
+{% block title %}Fuel Transaction Details | CODE-BREAK LOGISTICS 360{% endblock %}
+
+{% block page_heading %}Fuel Transaction Details{% endblock %}
+
+{% block page_description %}
+View complete fuel purchase and vehicle consumption information.
+{% endblock %}
+
+{% block content %}
+
+<div class="welcome-banner">
+
+    <div>
+        <span class="welcome-label">FUEL MANAGEMENT</span>
+
+        <h2>Fuel Transaction Profile</h2>
+
+        <p>
+            Transaction details for vehicle
+            <strong>{{ fuel_record.registration_number }}</strong>.
+        </p>
+    </div>
+
+    <div class="welcome-icon">⛽</div>
+
+</div>
+
+
+<!-- TRANSACTION SUMMARY -->
+
+<div class="section-heading mt-4">
+    <div>
+        <h5>Transaction Summary</h5>
+        <span>Fuel purchase overview</span>
+    </div>
+</div>
+
+<div class="stats-grid">
+
+    <div class="stat-card">
+        <div class="stat-icon blue">⛽</div>
+        <span>Fuel Quantity</span>
+        <h3>{{ "{:,.2f}".format(fuel_record.litres or 0) }}</h3>
+        <small>Litres purchased</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon teal">💰</div>
+        <span>Total Cost</span>
+        <h3>KSh {{ "{:,.2f}".format(fuel_record.total_cost or 0) }}</h3>
+        <small>Total transaction amount</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon orange">📊</div>
+        <span>Cost Per Litre</span>
+        <h3>KSh {{ "{:,.2f}".format(fuel_record.cost_per_litre or 0) }}</h3>
+        <small>Fuel purchase rate</small>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon purple">🚛</div>
+        <span>Odometer Reading</span>
+        <h3>{{ "{:,.2f}".format(fuel_record.odometer_reading or 0) }}</h3>
+        <small>Kilometres</small>
+    </div>
+
+</div>
+
+
+<!-- VEHICLE INFORMATION -->
+
+<div class="section-heading mt-5">
+    <h5>Vehicle Information</h5>
+    <span>Vehicle associated with this transaction</span>
+</div>
+
+<div class="workspace-card mt-3">
+
+    <div class="row g-4">
+
+        <div class="col-md-4">
+            <small class="text-muted">Registration Number</small>
+            <h6 class="mt-1">{{ fuel_record.registration_number }}</h6>
+        </div>
+
+        <div class="col-md-4">
+            <small class="text-muted">Make & Model</small>
+            <h6 class="mt-1">
+                {{ fuel_record.make or '-' }}
+                {{ fuel_record.model or '' }}
+            </h6>
+        </div>
+
+        <div class="col-md-4">
+            <small class="text-muted">Fuel Type</small>
+            <h6 class="mt-1">
+                <span class="badge bg-info text-dark">
+                    {{ fuel_record.fuel_type }}
+                </span>
+            </h6>
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- DRIVER INFORMATION -->
+
+<div class="section-heading mt-5">
+    <h5>Driver Information</h5>
+    <span>Driver assigned to the fuel transaction</span>
+</div>
+
+<div class="workspace-card mt-3">
+
+    <div class="row g-4">
+
+        <div class="col-md-6">
+            <small class="text-muted">Driver Name</small>
+            <h6 class="mt-1">
+                {{ fuel_record.driver_name or 'No Driver Assigned' }}
+            </h6>
+        </div>
+
+        <div class="col-md-6">
+            <small class="text-muted">Fuel Station</small>
+            <h6 class="mt-1">
+                {{ fuel_record.fuel_station or 'Not Specified' }}
+            </h6>
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- PURCHASE INFORMATION -->
+
+<div class="section-heading mt-5">
+    <h5>Purchase Information</h5>
+    <span>Fuel transaction details</span>
+</div>
+
+<div class="workspace-card mt-3">
+
+    <div class="row g-4">
+
+        <div class="col-md-4">
+            <small class="text-muted">Transaction Date</small>
+            <h6 class="mt-1">
+                {{ fuel_record.fuel_date.strftime('%d %B %Y') if fuel_record.fuel_date else '-' }}
+            </h6>
+        </div>
+
+        <div class="col-md-4">
+            <small class="text-muted">Quantity Purchased</small>
+            <h6 class="mt-1">
+                {{ "{:,.2f}".format(fuel_record.litres or 0) }} Litres
+            </h6>
+        </div>
+
+        <div class="col-md-4">
+            <small class="text-muted">Cost Per Litre</small>
+            <h6 class="mt-1">
+                KSh {{ "{:,.2f}".format(fuel_record.cost_per_litre or 0) }}
+            </h6>
+        </div>
+
+        <div class="col-md-4">
+            <small class="text-muted">Total Expenditure</small>
+            <h6 class="mt-1 text-success">
+                KSh {{ "{:,.2f}".format(fuel_record.total_cost or 0) }}
+            </h6>
+        </div>
+
+        <div class="col-md-4">
+            <small class="text-muted">Odometer Reading</small>
+            <h6 class="mt-1">
+                {{ "{:,.2f}".format(fuel_record.odometer_reading or 0) }} KM
+            </h6>
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- NOTES -->
+
+<div class="section-heading mt-5">
+    <h5>Additional Notes</h5>
+    <span>Transaction remarks</span>
+</div>
+
+<div class="workspace-card mt-3">
+
+    {% if fuel_record.notes %}
+
+        <p class="mb-0">{{ fuel_record.notes }}</p>
+
+    {% else %}
+
+        <p class="text-muted mb-0">
+            No additional notes were recorded for this transaction.
+        </p>
+
+    {% endif %}
+
+</div>
+
+
+<!-- ACTION BUTTONS -->
+
+<div class="d-flex gap-2 justify-content-end mt-4">
+
+    <a href="{{ url_for('fuel') }}" class="btn btn-outline-secondary">
+        Back to Fuel Register
+    </a>
+
+    <a
+        href="{{ url_for('fuel_edit', fuel_id=fuel_record.id) }}"
+        class="btn btn-success"
+    >
+        Edit Transaction
+    </a>
+
+    <form
+        action="{{ url_for('fuel_delete', fuel_id=fuel_record.id) }}"
+        method="POST"
+        onsubmit="return confirm('Are you sure you want to permanently delete this fuel record?');"
+    >
+
+        <button type="submit" class="btn btn-outline-danger">
+            Delete Transaction
+        </button>
+
+    </form>
+
+</div>
+
+{% endblock %}

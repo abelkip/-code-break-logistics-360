@@ -1,0 +1,1331 @@
+{% extends "base.html" %}
+
+{% block title %}{{ driver.full_name }} | CODE-BREAK LOGISTICS 360{% endblock %}
+
+{% block page_heading %}Driver Profile{% endblock %}
+
+{% block page_description %}
+View and manage the driver's personal, professional and licence information.
+{% endblock %}
+
+{% block content %}
+
+<style>
+/* =====================================================
+   DRIVER PROFILE - PREMIUM DESIGN
+===================================================== */
+
+.driver-profile {
+    color: #263449;
+}
+
+/* PROFILE HERO */
+.driver-hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 18px;
+    padding: 32px;
+    background: linear-gradient(120deg, #071629, #102f52, #145b68);
+    color: #ffffff;
+    box-shadow: 0 12px 30px rgba(7, 22, 41, .17);
+}
+
+.driver-hero::before {
+    content: "";
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    right: -100px;
+    top: -150px;
+    border-radius: 50%;
+    background: rgba(255,255,255,.055);
+}
+
+.driver-hero::after {
+    content: "";
+    position: absolute;
+    width: 200px;
+    height: 200px;
+    right: 130px;
+    bottom: -150px;
+    border-radius: 50%;
+    background: rgba(84,200,255,.08);
+}
+
+.driver-hero-content {
+    position: relative;
+    z-index: 2;
+}
+
+.driver-avatar {
+    width: 92px;
+    height: 92px;
+    min-width: 92px;
+    border-radius: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(145deg, #20b486, #087c70);
+    color: #ffffff;
+    font-size: 39px;
+    font-weight: 800;
+    border: 3px solid rgba(255,255,255,.2);
+    box-shadow: 0 8px 20px rgba(0,0,0,.18);
+}
+
+.driver-hero-label {
+    display: inline-block;
+    color: #76d9c1;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+}
+
+.driver-hero h2 {
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 27px;
+    margin-bottom: 5px;
+}
+
+.driver-code {
+    color: #c1d4e7;
+    font-size: 13px;
+    letter-spacing: .6px;
+}
+
+.driver-hero .hero-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+    margin: 12px 5px 0 0;
+    background: rgba(255,255,255,.13);
+    color: #ffffff;
+    border: 1px solid rgba(255,255,255,.13);
+}
+
+.driver-hero .hero-status i {
+    font-size: 8px;
+}
+
+.driver-actions {
+    display: flex;
+    gap: 9px;
+    flex-wrap: wrap;
+}
+
+.driver-actions .btn {
+    border-radius: 9px;
+    padding: 10px 15px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.driver-actions .btn-light {
+    color: #102b50;
+}
+
+.driver-actions .btn-outline-light:hover {
+    color: #102b50;
+}
+
+/* SECTION CARDS */
+.profile-card {
+    height: 100%;
+    background: #ffffff;
+    border: 1px solid #e8edf3;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 5px 18px rgba(24, 43, 68, .045);
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.profile-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 25px rgba(24, 43, 68, .08);
+}
+
+.profile-card-header {
+    padding: 18px 21px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    border-bottom: 1px solid #edf0f5;
+    background: #fbfcfe;
+}
+
+.profile-card-icon {
+    width: 39px;
+    height: 39px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+}
+
+.icon-green {
+    background: #e3f7ef;
+    color: #11966b;
+}
+
+.icon-blue {
+    background: #e6f0ff;
+    color: #2875d8;
+}
+
+.icon-orange {
+    background: #fff1df;
+    color: #d98218;
+}
+
+.icon-purple {
+    background: #f0eaff;
+    color: #7955ce;
+}
+
+.icon-red {
+    background: #ffe9e9;
+    color: #dc4a4a;
+}
+
+.profile-card-header h5 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+    color: #172b46;
+}
+
+.profile-card-header small {
+    display: block;
+    color: #8995a5;
+    font-size: 11px;
+    margin-top: 2px;
+}
+
+.profile-card-body {
+    padding: 22px;
+}
+
+/* INFORMATION ROWS */
+.info-item {
+    padding: 12px 0;
+    border-bottom: 1px solid #f0f2f6;
+}
+
+.info-item:first-child {
+    padding-top: 0;
+}
+
+.info-item:last-child {
+    border-bottom: 0;
+    padding-bottom: 0;
+}
+
+.info-label {
+    display: block;
+    color: #8995a5;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .65px;
+    margin-bottom: 5px;
+}
+
+.info-value {
+    color: #253750;
+    font-size: 14px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.info-value a {
+    color: #087cbb;
+    text-decoration: none;
+}
+
+.info-value a:hover {
+    text-decoration: underline;
+}
+
+/* STATUS BADGES */
+.profile-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 11px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.badge-green {
+    color: #12845d;
+    background: #e4f7ef;
+}
+
+.badge-red {
+    color: #c63e48;
+    background: #ffebed;
+}
+
+.badge-orange {
+    color: #b87516;
+    background: #fff3dc;
+}
+
+.badge-blue {
+    color: #2869ba;
+    background: #e9f1ff;
+}
+
+.badge-grey {
+    color: #657386;
+    background: #edf0f4;
+}
+
+/* LICENCE STATUS PANEL */
+.licence-status-panel {
+    padding: 15px;
+    border-radius: 11px;
+    margin-top: 18px;
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.licence-status-panel.expired {
+    background: #fff0f0;
+    border: 1px solid #ffd7d7;
+}
+
+.licence-status-panel.expiring {
+    background: #fff7e8;
+    border: 1px solid #ffe4b0;
+}
+
+.licence-status-panel.valid {
+    background: #eaf8f1;
+    border: 1px solid #cceedd;
+}
+
+.licence-status-panel.missing {
+    background: #f0f2f5;
+    border: 1px solid #e0e5eb;
+}
+
+.licence-status-icon {
+    width: 42px;
+    height: 42px;
+    min-width: 42px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+}
+
+.expired .licence-status-icon {
+    background: #ffdddd;
+    color: #cf3e48;
+}
+
+.expiring .licence-status-icon {
+    background: #ffebc9;
+    color: #bd7c18;
+}
+
+.valid .licence-status-icon {
+    background: #d2f0df;
+    color: #16865c;
+}
+
+.missing .licence-status-icon {
+    background: #e1e5ea;
+    color: #657386;
+}
+
+.licence-status-panel strong {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 3px;
+}
+
+.licence-status-panel small {
+    color: #788496;
+    font-size: 11px;
+}
+
+/* NOTES */
+.notes-panel {
+    background: #f7f9fc;
+    border: 1px solid #edf0f5;
+    border-radius: 11px;
+    padding: 20px;
+    color: #526176;
+    font-size: 14px;
+    line-height: 1.8;
+    white-space: pre-line;
+}
+
+/* RECORD FOOTER */
+.record-footer {
+    background: #f8fafc;
+    border: 1px solid #e9eef4;
+    border-radius: 13px;
+    padding: 19px 22px;
+}
+
+.record-footer small {
+    display: block;
+    color: #8a96a6;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+}
+
+.record-footer strong {
+    color: #34445b;
+    font-size: 13px;
+}
+
+/* RESPONSIVE */
+@media (max-width: 767px) {
+    .driver-hero {
+        padding: 23px 19px;
+    }
+
+    .driver-hero h2 {
+        font-size: 22px;
+    }
+
+    .driver-avatar {
+        width: 72px;
+        height: 72px;
+        min-width: 72px;
+        border-radius: 19px;
+        font-size: 30px;
+    }
+
+    .driver-actions {
+        width: 100%;
+    }
+
+    .driver-actions .btn {
+        flex: 1;
+        text-align: center;
+    }
+
+    .profile-card-body {
+        padding: 18px;
+    }
+}
+
+/* =====================================================
+   PREMIUM DRIVER DELETE MODAL
+===================================================== */
+
+.driver-delete-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 100000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 22px;
+    background: rgba(5, 15, 30, .76);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    opacity: 0;
+    transition: opacity .25s ease;
+}
+
+.driver-delete-overlay.is-visible {
+    display: flex;
+    opacity: 1;
+}
+
+.driver-delete-dialog {
+    width: min(100%, 470px);
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,.7);
+    border-radius: 20px;
+    background: #ffffff;
+    box-shadow: 0 28px 90px rgba(0,0,0,.32);
+    transform: translateY(18px) scale(.97);
+    transition: transform .25s ease;
+}
+
+.driver-delete-overlay.is-visible .driver-delete-dialog {
+    transform: translateY(0) scale(1);
+}
+
+.driver-delete-top {
+    position: relative;
+    padding: 30px 30px 24px;
+    text-align: center;
+    background: linear-gradient(145deg, #fff7f7, #ffffff);
+}
+
+.driver-delete-icon {
+    display: flex;
+    width: 72px;
+    height: 72px;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 17px;
+    border: 8px solid #fff0f0;
+    border-radius: 22px;
+    background: #ffe1e1;
+    color: #d93645;
+    font-size: 27px;
+    box-shadow: 0 8px 22px rgba(217,54,69,.12);
+}
+
+.driver-delete-eyebrow {
+    display: block;
+    margin-bottom: 7px;
+    color: #d04450;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 1.8px;
+    text-transform: uppercase;
+}
+
+.driver-delete-top h3 {
+    margin: 0;
+    color: #17283f;
+    font-size: 22px;
+    font-weight: 850;
+}
+
+.driver-delete-top p {
+    max-width: 350px;
+    margin: 9px auto 0;
+    color: #718096;
+    font-size: 13px;
+    line-height: 1.65;
+}
+
+.driver-delete-details {
+    margin: 0 26px;
+    padding: 15px 17px;
+    border: 1px solid #edf0f4;
+    border-radius: 12px;
+    background: #f8fafc;
+}
+
+.driver-delete-details small {
+    display: block;
+    margin-bottom: 4px;
+    color: #8b97a7;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .8px;
+    text-transform: uppercase;
+}
+
+.driver-delete-details strong {
+    display: block;
+    color: #26364c;
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.driver-delete-details span {
+    display: block;
+    margin-top: 3px;
+    color: #7c899a;
+    font-size: 11px;
+}
+
+.driver-delete-warning {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    margin: 17px 26px 22px;
+    padding: 12px 14px;
+    border: 1px solid #ffe4c2;
+    border-radius: 10px;
+    background: #fff9ef;
+    color: #9b681d;
+    font-size: 11px;
+    line-height: 1.55;
+}
+
+.driver-delete-warning i {
+    margin-top: 1px;
+    font-size: 15px;
+}
+
+.driver-delete-actions {
+    display: flex;
+    gap: 10px;
+    padding: 18px 26px 24px;
+    border-top: 1px solid #f0f2f5;
+}
+
+.driver-delete-actions button {
+    min-height: 46px;
+    flex: 1;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+}
+
+.driver-delete-cancel {
+    border: 1px solid #dfe5ec;
+    background: #ffffff;
+    color: #526176;
+}
+
+.driver-delete-cancel:hover {
+    background: #f4f6f9;
+}
+
+.driver-delete-confirm {
+    border: 1px solid #c92f3e;
+    background: linear-gradient(135deg, #e34b58, #c92f3e);
+    color: #ffffff;
+    box-shadow: 0 6px 14px rgba(201,47,62,.2);
+}
+
+.driver-delete-confirm:hover {
+    background: linear-gradient(135deg, #d83d4c, #b92333);
+    box-shadow: 0 9px 18px rgba(201,47,62,.28);
+    transform: translateY(-1px);
+}
+
+@media (max-width: 480px) {
+    .driver-delete-top {
+        padding: 25px 20px 20px;
+    }
+
+    .driver-delete-actions {
+        padding: 16px 18px 20px;
+    }
+
+    .driver-delete-details {
+        margin: 0 18px;
+    }
+
+    .driver-delete-warning {
+        margin: 15px 18px 19px;
+    }
+
+    .driver-delete-top h3 {
+        font-size: 19px;
+    }
+}
+</style>
+
+
+<div class="container-fluid px-0 driver-profile">
+
+    <!-- DRIVER PROFILE HERO -->
+    <div class="driver-hero mb-4">
+
+        <div class="driver-hero-content">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-4">
+
+                <div class="d-flex align-items-center gap-3 flex-wrap">
+
+                    <div class="driver-avatar">
+                        {{ driver.full_name[0]|upper if driver.full_name else 'D' }}
+                    </div>
+
+                    <div>
+
+                        <span class="driver-hero-label">
+                            Workforce Management / Driver Profile
+                        </span>
+
+                        <h2>{{ driver.full_name }}</h2>
+
+                        <div class="driver-code">
+                            <i class="bi bi-person-badge me-1"></i>
+                            Driver ID: {{ driver.driver_code }}
+                        </div>
+
+                        <div class="mt-1">
+
+                            {% if driver.employment_status == 'Active' %}
+                                <span class="hero-status">
+                                    <i class="bi bi-circle-fill text-success"></i>
+                                    Active Employee
+                                </span>
+                            {% elif driver.employment_status == 'Suspended' %}
+                                <span class="hero-status">
+                                    <i class="bi bi-circle-fill text-danger"></i>
+                                    Suspended
+                                </span>
+                            {% else %}
+                                <span class="hero-status">
+                                    <i class="bi bi-circle-fill text-secondary"></i>
+                                    Inactive
+                                </span>
+                            {% endif %}
+
+                            {% if driver.availability_status == 'Available' %}
+                                <span class="hero-status">
+                                    <i class="bi bi-circle-fill text-success"></i>
+                                    Available for Assignment
+                                </span>
+                            {% elif driver.availability_status == 'Assigned' %}
+                                <span class="hero-status">
+                                    <i class="bi bi-circle-fill text-info"></i>
+                                    Currently Assigned
+                                </span>
+                            {% elif driver.availability_status == 'On Leave' %}
+                                <span class="hero-status">
+                                    <i class="bi bi-circle-fill text-warning"></i>
+                                    On Leave
+                                </span>
+                            {% else %}
+                                <span class="hero-status">
+                                    <i class="bi bi-circle-fill text-secondary"></i>
+                                    {{ driver.availability_status }}
+                                </span>
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+                <div class="driver-actions">
+
+                    <a href="{{ url_for('drivers') }}"
+                       class="btn btn-outline-light">
+
+                        <i class="bi bi-arrow-left me-1"></i>
+                        Back to Drivers
+
+                    </a>
+
+                    <a href="{{ url_for('driver_edit', driver_id=driver.id) }}"
+                       class="btn btn-light">
+
+                        <i class="bi bi-pencil-square me-1"></i>
+                        Edit Profile
+
+                    </a>
+
+                    <!-- CUSTOM DELETE MODAL TRIGGER -->
+                    <button type="button"
+                            class="btn btn-outline-light"
+                            onclick="openDriverDeleteModal()">
+
+                        <i class="bi bi-trash me-1"></i>
+                        Delete
+
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- PROFILE INFORMATION -->
+    <div class="row g-4">
+
+        <!-- PERSONAL INFORMATION -->
+        <div class="col-lg-6">
+
+            <div class="profile-card">
+
+                <div class="profile-card-header">
+
+                    <div class="profile-card-icon icon-green">
+                        <i class="bi bi-person-vcard"></i>
+                    </div>
+
+                    <div>
+                        <h5>Personal Information</h5>
+                        <small>Driver identity and contact details</small>
+                    </div>
+
+                </div>
+
+                <div class="profile-card-body">
+
+                    <div class="info-item">
+                        <span class="info-label">Full Name</span>
+                        <div class="info-value">{{ driver.full_name }}</div>
+                    </div>
+
+                    <div class="info-item">
+                        <span class="info-label">Phone Number</span>
+                        <div class="info-value">
+                            <a href="tel:{{ driver.phone }}">
+                                <i class="bi bi-telephone me-1"></i>
+                                {{ driver.phone }}
+                            </a>
+                        </div>
+                    </div>
+
+                    <div class="info-item">
+                        <span class="info-label">Email Address</span>
+                        <div class="info-value">
+
+                            {% if driver.email %}
+                                <a href="mailto:{{ driver.email }}">
+                                    <i class="bi bi-envelope me-1"></i>
+                                    {{ driver.email }}
+                                </a>
+                            {% else %}
+                                <span class="text-muted">Not provided</span>
+                            {% endif %}
+
+                        </div>
+                    </div>
+
+                    <div class="info-item">
+                        <span class="info-label">National ID</span>
+                        <div class="info-value">
+                            {{ driver.national_id or 'Not provided' }}
+                        </div>
+                    </div>
+
+                    <div class="info-item">
+                        <span class="info-label">Residential Address</span>
+                        <div class="info-value">
+                            {{ driver.address or 'Not provided' }}
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- DRIVING LICENCE -->
+        <div class="col-lg-6">
+
+            <div class="profile-card">
+
+                <div class="profile-card-header">
+
+                    <div class="profile-card-icon icon-blue">
+                        <i class="bi bi-card-heading"></i>
+                    </div>
+
+                    <div>
+                        <h5>Driving Licence</h5>
+                        <small>Licence credentials and compliance</small>
+                    </div>
+
+                </div>
+
+                <div class="profile-card-body">
+
+                    <div class="info-item">
+                        <span class="info-label">Licence Number</span>
+                        <div class="info-value">
+                            {{ driver.license_number or 'Not provided' }}
+                        </div>
+                    </div>
+
+                    <div class="info-item">
+                        <span class="info-label">Licence Class</span>
+                        <div class="info-value">
+                            {{ ('Class ' ~ driver.license_class) if driver.license_class else 'Not provided' }}
+                        </div>
+                    </div>
+
+                    <div class="info-item">
+                        <span class="info-label">Expiry Date</span>
+                        <div class="info-value">
+                            {{ driver.license_expiry.strftime('%d %B %Y') if driver.license_expiry else 'Not provided' }}
+                        </div>
+                    </div>
+
+
+                    {% if not driver.license_expiry %}
+
+                        <div class="licence-status-panel missing">
+
+                            <div class="licence-status-icon">
+                                <i class="bi bi-question-circle"></i>
+                            </div>
+
+                            <div>
+                                <strong>Licence Information Missing</strong>
+                                <small>Licence expiry information has not been recorded.</small>
+                            </div>
+
+                        </div>
+
+                    {% elif driver.license_expiry < today %}
+
+                        <div class="licence-status-panel expired">
+
+                            <div class="licence-status-icon">
+                                <i class="bi bi-exclamation-triangle"></i>
+                            </div>
+
+                            <div>
+                                <strong>Licence Expired</strong>
+                                <small>This driver's licence has passed its expiry date.</small>
+                            </div>
+
+                        </div>
+
+                    {% elif driver.license_expiry <= warning_date %}
+
+                        <div class="licence-status-panel expiring">
+
+                            <div class="licence-status-icon">
+                                <i class="bi bi-clock-history"></i>
+                            </div>
+
+                            <div>
+                                <strong>Licence Expiring Soon</strong>
+                                <small>Renewal should be arranged before the expiry date.</small>
+                            </div>
+
+                        </div>
+
+                    {% else %}
+
+                        <div class="licence-status-panel valid">
+
+                            <div class="licence-status-icon">
+                                <i class="bi bi-shield-check"></i>
+                            </div>
+
+                            <div>
+                                <strong>Licence Valid</strong>
+                                <small>This driver's licence is currently within its validity period.</small>
+                            </div>
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- EMPLOYMENT INFORMATION -->
+        <div class="col-lg-6">
+
+            <div class="profile-card">
+
+                <div class="profile-card-header">
+
+                    <div class="profile-card-icon icon-purple">
+                        <i class="bi bi-briefcase"></i>
+                    </div>
+
+                    <div>
+                        <h5>Employment Information</h5>
+                        <small>Workforce and assignment details</small>
+                    </div>
+
+                </div>
+
+                <div class="profile-card-body">
+
+                    <div class="info-item">
+                        <span class="info-label">Driver Code</span>
+                        <div class="info-value">{{ driver.driver_code }}</div>
+                    </div>
+
+                    <div class="info-item">
+                        <span class="info-label">Hire Date</span>
+                        <div class="info-value">
+                            {{ driver.hire_date.strftime('%d %B %Y') if driver.hire_date else 'Not provided' }}
+                        </div>
+                    </div>
+
+                    <div class="info-item">
+                        <span class="info-label">Employment Status</span>
+                        <div class="info-value">
+
+                            {% if driver.employment_status == 'Active' %}
+                                <span class="profile-badge badge-green">
+                                    <i class="bi bi-check-circle-fill"></i>
+                                    Active
+                                </span>
+                            {% elif driver.employment_status == 'Suspended' %}
+                                <span class="profile-badge badge-red">
+                                    <i class="bi bi-pause-circle-fill"></i>
+                                    Suspended
+                                </span>
+                            {% else %}
+                                <span class="profile-badge badge-grey">
+                                    <i class="bi bi-dash-circle-fill"></i>
+                                    Inactive
+                                </span>
+                            {% endif %}
+
+                        </div>
+                    </div>
+
+                    <div class="info-item">
+                        <span class="info-label">Availability Status</span>
+                        <div class="info-value">
+
+                            {% if driver.availability_status == 'Available' %}
+                                <span class="profile-badge badge-green">
+                                    <i class="bi bi-check-circle-fill"></i>
+                                    Available
+                                </span>
+                            {% elif driver.availability_status == 'Assigned' %}
+                                <span class="profile-badge badge-blue">
+                                    <i class="bi bi-truck"></i>
+                                    Assigned
+                                </span>
+                            {% elif driver.availability_status == 'On Leave' %}
+                                <span class="profile-badge badge-orange">
+                                    <i class="bi bi-calendar-event"></i>
+                                    On Leave
+                                </span>
+                            {% else %}
+                                <span class="profile-badge badge-grey">
+                                    {{ driver.availability_status }}
+                                </span>
+                            {% endif %}
+
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- EMERGENCY CONTACT -->
+        <div class="col-lg-6">
+
+            <div class="profile-card">
+
+                <div class="profile-card-header">
+
+                    <div class="profile-card-icon icon-orange">
+                        <i class="bi bi-telephone-plus"></i>
+                    </div>
+
+                    <div>
+                        <h5>Emergency Contact</h5>
+                        <small>Emergency communication details</small>
+                    </div>
+
+                </div>
+
+                <div class="profile-card-body">
+
+                    <div class="info-item">
+                        <span class="info-label">Contact Person</span>
+                        <div class="info-value">
+                            {{ driver.emergency_contact_name or 'Not provided' }}
+                        </div>
+                    </div>
+
+                    <div class="info-item">
+                        <span class="info-label">Emergency Phone</span>
+                        <div class="info-value">
+
+                            {% if driver.emergency_contact_phone %}
+                                <a href="tel:{{ driver.emergency_contact_phone }}">
+                                    <i class="bi bi-telephone me-1"></i>
+                                    {{ driver.emergency_contact_phone }}
+                                </a>
+                            {% else %}
+                                Not provided
+                            {% endif %}
+
+                        </div>
+                    </div>
+
+                    <div class="mt-4 p-3 rounded-3"
+                         style="background:#fff8eb;border:1px solid #ffedc9;">
+
+                        <div class="d-flex gap-2 align-items-center">
+
+                            <i class="bi bi-shield-check text-warning fs-5"></i>
+
+                            <small class="text-muted">
+                                Keep emergency contact information accurate and up to date.
+                            </small>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ADDITIONAL NOTES -->
+        <div class="col-12">
+
+            <div class="profile-card">
+
+                <div class="profile-card-header">
+
+                    <div class="profile-card-icon icon-red">
+                        <i class="bi bi-journal-text"></i>
+                    </div>
+
+                    <div>
+                        <h5>Additional Notes</h5>
+                        <small>Other recorded information about this driver</small>
+                    </div>
+
+                </div>
+
+                <div class="profile-card-body">
+
+                    {% if driver.notes %}
+
+                        <div class="notes-panel">
+                            {{ driver.notes }}
+                        </div>
+
+                    {% else %}
+
+                        <div class="text-center py-4">
+
+                            <i class="bi bi-journal-minus fs-1 text-muted"></i>
+
+                            <p class="text-muted mb-0 mt-2">
+                                No additional information has been recorded for this driver.
+                            </p>
+
+                        </div>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- RECORD HISTORY -->
+        <div class="col-12">
+
+            <div class="record-footer">
+
+                <div class="d-flex align-items-center gap-2 mb-3">
+
+                    <i class="bi bi-clock-history text-primary fs-5"></i>
+
+                    <strong style="font-size:14px;color:#253750;">
+                        Record History
+                    </strong>
+
+                </div>
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+
+                        <small>Record Created</small>
+
+                        <strong>
+                            <i class="bi bi-calendar-plus me-1"></i>
+                            {{ driver.created_at.strftime('%d %B %Y, %H:%M') if driver.created_at else 'Not available' }}
+                        </strong>
+
+                    </div>
+
+                    <div class="col-md-6">
+
+                        <small>Last Updated</small>
+
+                        <strong>
+                            <i class="bi bi-calendar-check me-1"></i>
+                            {{ driver.updated_at.strftime('%d %B %Y, %H:%M') if driver.updated_at else 'Not available' }}
+                        </strong>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     CUSTOM DRIVER DELETE CONFIRMATION MODAL
+===================================================== -->
+
+<div class="driver-delete-overlay"
+     id="driverDeleteOverlay"
+     aria-hidden="true"
+     onclick="if (event.target === this) closeDriverDeleteModal();">
+
+    <div class="driver-delete-dialog"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="driverDeleteTitle">
+
+        <div class="driver-delete-top">
+
+            <div class="driver-delete-icon">
+                <i class="bi bi-person-x-fill"></i>
+            </div>
+
+            <span class="driver-delete-eyebrow">
+                Permanent record deletion
+            </span>
+
+            <h3 id="driverDeleteTitle">
+                Delete this driver?
+            </h3>
+
+            <p>
+                You are about to permanently remove this driver
+                from your workforce records.
+            </p>
+
+        </div>
+
+        <div class="driver-delete-details">
+
+            <small>Driver selected for deletion</small>
+
+            <strong>{{ driver.full_name }}</strong>
+
+            <span>
+                Driver ID: {{ driver.driver_code }}
+            </span>
+
+        </div>
+
+        <div class="driver-delete-warning">
+
+            <i class="bi bi-exclamation-triangle-fill"></i>
+
+            <div>
+                <strong>This action cannot be undone.</strong>
+                The driver's record and associated information may no
+                longer be available after deletion.
+            </div>
+
+        </div>
+
+        <div class="driver-delete-actions">
+
+            <button type="button"
+                    class="driver-delete-cancel"
+                    onclick="closeDriverDeleteModal()">
+
+                Cancel
+
+            </button>
+
+            <form method="POST"
+                  action="{{ url_for('driver_delete', driver_id=driver.id) }}"
+                  style="flex:1; margin:0;">
+
+                <button type="submit"
+                        class="driver-delete-confirm"
+                        style="width:100%;">
+
+                    <i class="bi bi-trash3-fill me-1"></i>
+                    Yes, Delete Driver
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+(function () {
+
+    const overlay = document.getElementById("driverDeleteOverlay");
+
+    window.openDriverDeleteModal = function () {
+
+        if (!overlay) return;
+
+        overlay.style.display = "flex";
+        overlay.setAttribute("aria-hidden", "false");
+
+        document.body.style.overflow = "hidden";
+
+        requestAnimationFrame(function () {
+            overlay.classList.add("is-visible");
+        });
+
+    };
+
+
+    window.closeDriverDeleteModal = function () {
+
+        if (!overlay) return;
+
+        overlay.classList.remove("is-visible");
+        overlay.setAttribute("aria-hidden", "true");
+
+        document.body.style.overflow = "";
+
+        window.setTimeout(function () {
+
+            if (!overlay.classList.contains("is-visible")) {
+                overlay.style.display = "none";
+            }
+
+        }, 250);
+
+    };
+
+
+    document.addEventListener("keydown", function (event) {
+
+        if (
+            event.key === "Escape" &&
+            overlay &&
+            overlay.classList.contains("is-visible")
+        ) {
+            window.closeDriverDeleteModal();
+        }
+
+    });
+
+})();
+</script>
+
+{% endblock %}
